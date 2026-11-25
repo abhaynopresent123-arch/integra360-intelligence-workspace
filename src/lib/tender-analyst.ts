@@ -39,7 +39,7 @@ export function screenDocument(text: string): DocumentScreen {
     const matches: ClauseMatch[] = [];
     let totalMatches = 0;
     for (let i = 0; i < lines.length; i += 1) {
-      const line = lines[i].trim();
+      const line = (lines[i] ?? "").trim();
       const match = pattern.exec(line);
       if (!match) continue;
       totalMatches += 1;
