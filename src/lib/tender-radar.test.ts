@@ -24,8 +24,8 @@ describe("TED radar", () => {
       buyerCountries: ["FRA"], published: null, deadlineDates: ["2026-12-10", "2026-12-20"],
       url: "https://ted.europa.eu/en/notice/12345-2026/html",
     }]);
-    expect(radarMatches(result.notices[0], "bridge", "FRA")).toBe(true);
-    expect(radarMatches(result.notices[0], "bridge", "DEU")).toBe(false);
+    expect(radarMatches(result.notices[0]!, "bridge", "FRA")).toBe(true);
+    expect(radarMatches(result.notices[0]!, "bridge", "DEU")).toBe(false);
   });
 
   it("rejects timed-out or malformed responses and distinguishes valid empty results", () => {
