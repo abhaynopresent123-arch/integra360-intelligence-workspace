@@ -14,6 +14,7 @@ import {
   type Tender,
 } from "@/lib/tenders";
 import type { Member } from "@/lib/workspace";
+import type { RadarNotice } from "@/lib/tender-radar";
 
 export interface TenderPayload {
   title: string;
@@ -38,6 +39,11 @@ const STANDARD_CHECKLIST = [
   "Similar work experience requirement met",
   "Bid security / earnest money arranged",
   "Key personnel and equipment available",
+  "Working capital and project cash flow reviewed",
+  "Geographic and local registration restrictions reviewed",
+  "Joint venture or subcontracting conditions reviewed",
+  "Latest amendments and submission deadline verified",
+  "Technical and commercial conditions reviewed by responsible person",
 ];
 
 // Shown first; browsers list some zones under older names (e.g. Asia/Calcutta).
@@ -57,23 +63,25 @@ const emptyToNull = (v: string) => (v.trim() === "" ? null : v.trim());
 
 export function TenderForm({
   tender,
+  seed,
   members,
   saving,
   onClose,
   onSave,
 }: {
   tender: Tender | null;
+  seed?: RadarNotice | null;
   members: Member[];
   saving: boolean;
   onClose: () => void;
   onSave: (payload: TenderPayload) => void;
 }) {
   const initialTz = tender?.deadline_timezone ?? browserTimeZone();
-  const [title, setTitle] = useState(tender?.title ?? "");
-  const [reference, setReference] = useState(tender?.reference_no ?? "");
-  const [buyer, setBuyer] = useState(tender?.buyer ?? "");
+  const [title, setTitle] = useState(tender?.title ?? seed?.title ?? "");
+  const [reference, setReference] = useState(tender?.reference_no ?? seed?.reference ?? "");
+  const [buyer, setBuyer] = useState(tender?.buyer ?? seed?.buyer ?? "");
   const [country, setCountry] = useState(tender?.country ?? "");
-  const [sourceUrl, setSourceUrl] = useState(tender?.source_url ?? "");
+  const [sourceUrl, setSourceUrl] = useState(tender?.source_url ?? seed?.url ?? "");
   const [currency, setCurrency] = useState(tender?.currency ?? "");
   const [value, setValue] = useState(tender?.estimated_value === null || tender === null ? "" : String(tender.estimated_value));
   const [timeZone, setTimeZone] = useState(initialTz);
@@ -81,7 +89,7 @@ export function TenderForm({
   const [decision, setDecision] = useState<Decision>(tender?.decision ?? "undecided");
   const [ownerId, setOwnerId] = useState(tender?.owner_id ?? "");
   const [items, setItems] = useState<ChecklistItem[]>(tender?.eligibility ?? []);
-  const [notes, setNotes] = useState(tender?.notes ?? "");
+  const [notes, setNotes] = useState(tender?.notes ?? (seed ? ["Discovered via EU TED. Verify the official notice and amendments.", "Buyer country codes (not project location): " + (seed.buyerCountries.join(", ") || "Not stated"), "Reported lot deadline dates: " + (seed.deadlineDates.join(", ") || "Not stated"), "Confirm applicable lot, exact deadline/time zone and qualifications before bidding."].join("\n") : ""));
   const [error, setError] = useState<string | null>(null);
   const zones = useMemo(() => timeZones(initialTz), [initialTz]);
 
@@ -123,6 +131,7 @@ export function TenderForm({
         <DialogHeader>
           <DialogTitle className="font-display text-3xl font-normal">{tender ? "Edit tender" : "Add tender"}</DialogTitle>
           <DialogDescription>Enter details from the official tender notice. Only your organisation can see this.</DialogDescription>
+          {seed && <p className="text-sm text-muted-foreground">TED metadata is prefilled for review. Project country, value, exact deadline and eligibility are deliberately left blank. Check the official notice before saving.</p>}
         </DialogHeader>
         <form onSubmit={submit} className="space-y-5" noValidate>
           <div>
@@ -198,6 +207,7 @@ export function TenderForm({
 
           <fieldset className="rounded-lg border border-border p-4">
             <legend className="px-1 text-sm font-medium">Eligibility checklist</legend>
+            <p className="mb-3 text-xs text-muted-foreground">Tick only requirements confirmed against the latest notice and supporting evidence. Unticked means not confirmed, not necessarily ineligible. Tailor the list to the notice and record evidence references or reasons for non-applicability in Notes. This is a manual review, not an eligibility guarantee.</p>
             {items.length === 0 && <p className="text-sm text-muted-foreground">No eligibility points yet.</p>}
             <ul className="space-y-2">
               {items.map((item, i) => (

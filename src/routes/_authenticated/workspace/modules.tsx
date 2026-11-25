@@ -1,69 +1,46 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Bot, Briefcase, Calculator, KanbanSquare, Scale } from "lucide-react";
-
+import { Bot } from "lucide-react";
 import { PageHeader, Panel } from "@/components/workspace/parts";
+import { CivilEstimationStudio } from "@/components/workspace/CivilEstimationStudio";
+import { BusinessRegisters } from "@/components/workspace/BusinessRegisters";
 import { getAiIntegrationStatus } from "@/lib/ai.functions";
+import { useWorkspace } from "@/lib/workspace";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/workspace/modules")({
   head: () => ({
-    meta: [{ title: "Coming soon | Integra360 workspace" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [{ title: "Tools & modules | Integra360 workspace" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: Modules,
 });
 
-const MODULES = [
-  { icon: Calculator, name: "Finance", text: "Bid costing, budgets and cash-flow views linked to tenders and projects." },
-  { icon: Briefcase, name: "HR", text: "Team records, roles and workforce planning for project-based work." },
-  { icon: Scale, name: "Legal", text: "Contract register, key obligations and compliance checklists." },
-  { icon: KanbanSquare, name: "Project management", text: "Scope, schedule and progress tracking for awarded work." },
-];
-
 function Modules() {
+  const ws = useWorkspace();
   const getStatus = useServerFn(getAiIntegrationStatus);
   const ai = useQuery({ queryKey: ["ai-status"], queryFn: () => getStatus() });
+  const [section,setSection] = useState<"estimate"|"operations">("operations");
 
   return (
     <>
-      <PageHeader
-        title="Coming soon"
-        description="These modules are planned but not built yet. Nothing below is active and no data is collected for them."
-      />
-      <ul className="grid gap-5 md:grid-cols-2">
-        {MODULES.map((m) => (
-          <li key={m.name}>
-            <Panel className="h-full opacity-90">
-              <div className="flex items-center justify-between">
-                <m.icon className="size-6 text-primary" aria-hidden="true" />
-                <span className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">
-                  Coming soon
-                </span>
-              </div>
-              <h2 className="mt-4 text-lg font-semibold">{m.name}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{m.text}</p>
-            </Panel>
-          </li>
-        ))}
-        <li className="md:col-span-2">
-          <Panel>
-            <div className="flex items-center justify-between">
-              <Bot className="size-6 text-primary" aria-hidden="true" />
-              <span className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">
-                Not switched on
-              </span>
-            </div>
-            <h2 className="mt-4 text-lg font-semibold">AI assistance</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Planned: summaries of tender documents and eligibility suggestions, always reviewed by a person.
-              This version contains no AI features and produces no AI-generated content.
-            </p>
-            <p className="mt-3 font-mono text-xs text-muted-foreground" role="status">
-              Status from server: {ai.isLoading ? "checking…" : ai.data ? ai.data.message : "unavailable"}
-            </p>
-          </Panel>
-        </li>
-      </ul>
+      <PageHeader title="Tools & modules" description="Civil estimating and business operations for your private workspace. Export drafts before leaving." />
+      <div className="mb-5 flex flex-wrap gap-2">
+        <Button type="button" variant={section==="operations"?"default":"outline"} onClick={()=>setSection("operations")}>Business operations</Button>
+        <Button type="button" variant={section==="estimate"?"default":"outline"} onClick={()=>setSection("estimate")}>Civil estimation</Button>
+      </div>
+      <div hidden={section!=="operations"}><BusinessRegisters key={ws.organizationId} organizationId={ws.organizationId} /></div>
+      <div hidden={section!=="estimate"}><CivilEstimationStudio /></div>
+      <Panel>
+        <div className="flex items-center justify-between gap-2">
+          <Bot className="size-6 text-primary" aria-hidden="true" />
+          <span className="text-xs text-muted-foreground">Generative AI not enabled</span>
+        </div>
+        <h2 className="mt-4 text-lg font-semibold">AI assistance</h2>
+        <p className="mt-1 text-sm text-muted-foreground">The local tender screening and business tools use deterministic calculations and templates. They do not call a model. Model integration requires an approved server-side service and safeguards.</p>
+        <p className="mt-3 text-xs text-muted-foreground" role="status">Server status: {ai.isLoading ? "checking…" : ai.data ? ai.data.message : "unavailable"}</p>
+      </Panel>
     </>
   );
 }

@@ -1,11 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { DecisionBadge, EmptyState, PageHeader } from "@/components/workspace/parts";
 import { TenderForm, type TenderPayload } from "@/components/workspace/TenderForm";
+import { TenderSources } from "@/components/workspace/TenderSources";
+import { TenderRadar } from "@/components/workspace/TenderRadar";
+import { TenderAnalyst } from "@/components/workspace/TenderAnalyst";
+import type { RadarNotice } from "@/lib/tender-radar";
+import { TenderImportDialog } from "@/components/workspace/TenderImportDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -48,6 +53,8 @@ function TendersPage() {
   const queryClient = useQueryClient();
   const tenders = useQuery(tendersQuery(ws.organizationId));
   const members = useQuery(membersQuery(ws.organizationId));
+  const [radarSeed, setRadarSeed] = useState<RadarNotice | null>(null);
+  const [importing, setImporting] = useState(false);
   const [filters, setFilters] = useState<TenderFilters>(EMPTY_FILTERS);
   const [editing, setEditing] = useState<Tender | "new" | null>(null);
   const [deleting, setDeleting] = useState<Tender | null>(null);
@@ -63,8 +70,16 @@ function TendersPage() {
   const ownerName = (id: string | null) => (id ? (memberList.find((m) => m.userId === id)?.name ?? "Former member") : "");
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["tenders", ws.organizationId] });
 
+  function openNew() { setRadarSeed(null); setEditing("new"); }
+  function closeForm() { setRadarSeed(null); setEditing(null); }
+
   const save = useMutation({
     mutationFn: async (payload: TenderPayload) => {
+      if (editing === "new" && radarSeed) {
+        const { data: matches, error: duplicateError } = await supabase.from("tenders").select("id").eq("organization_id", ws.organizationId).ilike("reference_no", radarSeed.reference).limit(1);
+        if (duplicateError) throw duplicateError;
+        if (matches?.length) throw new Error("This TED notice is already in the register. Review the existing tender instead.");
+      }
       const row = { ...payload, eligibility: payload.eligibility as unknown as Json };
       const { error } =
         editing && editing !== "new"
@@ -74,7 +89,7 @@ function TendersPage() {
     },
     onSuccess: () => {
       toast.success(editing === "new" ? "Tender added" : "Tender updated");
-      setEditing(null);
+      closeForm();
       void refresh();
     },
     onError: (e: Error) => toast.error(e.message || "The tender could not be saved"),
@@ -115,15 +130,23 @@ function TendersPage() {
         description="Tenders entered by your team. Nothing here is imported automatically."
         actions={
           <>
+            <Button variant="outline" onClick={() => setImporting(true)} disabled={!members.isSuccess || !tenders.isSuccess}>
+              <Upload /> Import CSV
+            </Button>
             <Button variant="outline" onClick={exportCsv} disabled={visible.length === 0}>
               <Download /> Export CSV
             </Button>
-            <Button onClick={() => setEditing("new")}>
+            <Button onClick={openNew}>
               <Plus /> Add tender
             </Button>
           </>
         }
       />
+
+      <TenderSources onAdd={openNew} />
+      <TenderRadar organizationId={ws.organizationId} existing={all} onReview={(notice) => { setRadarSeed(notice); setEditing("new"); }} />
+
+      <TenderAnalyst />
 
       <form role="search" aria-label="Filter tenders" className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" onSubmit={(e) => e.preventDefault()}>
         <div>
@@ -207,7 +230,7 @@ function TendersPage() {
           title="No tenders recorded yet"
           text="Add a tender from an official notice to start tracking its deadline, eligibility and bid decision."
           action={
-            <Button onClick={() => setEditing("new")}>
+            <Button onClick={openNew}>
               <Plus /> Add tender
             </Button>
           }
@@ -278,13 +301,24 @@ function TendersPage() {
         </div>
       )}
 
+      {importing && (
+        <TenderImportDialog
+          organizationId={ws.organizationId}
+          userId={ws.userId}
+          members={memberList}
+          onClose={() => setImporting(false)}
+          onChanged={() => { void refresh(); }}
+        />
+      )}
+
       {editing && (
         <TenderForm
           key={editing === "new" ? "new" : editing.id}
           tender={editing === "new" ? null : editing}
+          seed={editing === "new" ? radarSeed : null}
           members={memberList}
           saving={save.isPending}
-          onClose={() => setEditing(null)}
+          onClose={closeForm}
           onSave={(payload) => save.mutate(payload)}
         />
       )}
