@@ -59,3 +59,40 @@ Not yet checked: delivery of invitation and password-reset emails, and the invit
 
 - Review the division descriptions in `src/lib/divisions.ts`; they are drafts.
 - Publishing has not been done and nothing has been purchased.
+
+
+## Phase 2B — bulk tender CSV import (draft)
+
+Open Workspace → Tenders → Import CSV. Download the blank template, or save an
+Excel sheet as CSV UTF-8. Maximum 2 MB, 2,000 nonblank data records and 100
+header columns. Map fields, inspect every relevant row and review the time zone
+and official closing time. Dates without a time default to 23:59; use exact
+notice deadlines instead. Only ready rows are saved; duplicate and invalid rows
+are skipped. The displayed bid decisions and checklist values are supplied by
+the uploader, not independently verified.
+
+The existing 0001_tender_import_tracking migration must be present in the
+target database. Its unique index covers organization_id, import_id and
+import_row. SHA-256-derived file identity and conflict-ignore inserts prevent
+a retry of the same file from overwriting a prior record. Matching references
+(or title/deadline where no reference exists) are screened against the current
+register and the file. This is not a global unique reference constraint:
+simultaneous imports of different files or manual additions can still create
+duplicates. Import is batched, not all-or-nothing; the dialog reports confirmed
+saves on failure. Correct rejected records in a new file. No new schema changes
+are introduced here.
+
+Before merging or releasing:
+- Run the project's typecheck, build and Vitest suite.
+- Confirm the 0001 migration exists in a development/test database.
+- Test CSV upload, column mapping, missing title, wrong timezone, duplicates,
+  existing export reimport, invalid rows, and pagination with synthetic data.
+- Test partial failure/retry and concurrent imports; confirm no overwrites.
+- Test signed-out access, cross-organization reads/writes and staff permissions.
+- Review invite-only configuration and initial administrator provisioning.
+- Verify that the existing register/dashboard can handle the resulting volume;
+  the current register query has a bounded range and may need pagination.
+
+No automated tests or authenticated browser/database tests were executed for
+this draft. No live feeds, external model calls, scraping or public deployment
+are included.

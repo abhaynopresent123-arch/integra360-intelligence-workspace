@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { DecisionBadge, EmptyState, PageHeader } from "@/components/workspace/parts";
 import { TenderForm, type TenderPayload } from "@/components/workspace/TenderForm";
 import { TenderSources } from "@/components/workspace/TenderSources";
+import { TenderImportDialog } from "@/components/workspace/TenderImportDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,6 +50,7 @@ function TendersPage() {
   const queryClient = useQueryClient();
   const tenders = useQuery(tendersQuery(ws.organizationId));
   const members = useQuery(membersQuery(ws.organizationId));
+  const [importing, setImporting] = useState(false);
   const [filters, setFilters] = useState<TenderFilters>(EMPTY_FILTERS);
   const [editing, setEditing] = useState<Tender | "new" | null>(null);
   const [deleting, setDeleting] = useState<Tender | null>(null);
@@ -116,6 +118,9 @@ function TendersPage() {
         description="Tenders entered by your team. Nothing here is imported automatically."
         actions={
           <>
+            <Button variant="outline" onClick={() => setImporting(true)} disabled={!members.isSuccess || !tenders.isSuccess}>
+              <Upload /> Import CSV
+            </Button>
             <Button variant="outline" onClick={exportCsv} disabled={visible.length === 0}>
               <Download /> Export CSV
             </Button>
@@ -279,6 +284,16 @@ function TendersPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {importing && (
+        <TenderImportDialog
+          organizationId={ws.organizationId}
+          userId={ws.userId}
+          members={memberList}
+          onClose={() => setImporting(false)}
+          onChanged={() => { void refresh(); }}
+        />
       )}
 
       {editing && (
