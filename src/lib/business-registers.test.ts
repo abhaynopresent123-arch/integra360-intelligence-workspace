@@ -46,6 +46,7 @@ describe("business registers", () => {
     const text=JSON.stringify({version:1,organizationId:"org-a",registers:book});
     expect(parseBackup(text,"org-a")).toEqual(book);
     expect(()=>parseBackup(text,"org-b")).toThrow();
+    expect(()=>parseBackup(JSON.stringify({version:1,organizationId:"org-a",registers:{...book,payroll:[payroll,payroll]}}),"org-a")).toThrow(/duplicate/i);
     expect(()=>parseBackup(JSON.stringify({version:1,organizationId:"org-a",registers:{...book,daily:[{...daily,actual:"bad"}]}}),"org-a")).toThrow();
     expect(registerCsv("academy",[{...academy,topic:"=1+1"}])).toContain('"\'=1+1"');
     expect(registerCsv("payroll",[payroll])).toContain('"10100"');
