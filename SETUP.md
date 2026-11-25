@@ -96,3 +96,37 @@ Before merging or releasing:
 No automated tests or authenticated browser/database tests were executed for
 this draft. No live feeds, external model calls, scraping or public deployment
 are included.
+
+
+## Phase 2C — Tender Radar (draft)
+
+Workspace → Tenders → Tender Radar searches the European Union's Tenders
+Electronic Daily (TED) public Search API, using the official anonymous
+POST https://api.ted.europa.eu/v3/notices/search endpoint. Documentation:
+https://docs.ted.europa.eu/api/latest/search.html and
+https://docs.ted.europa.eu/ODS/latest/reuse/search-api.html .
+
+Searches are authenticated and require organisation membership. Only public
+sector, date and page parameters are transmitted upstream; no company data,
+credentials or tender-register records are sent. Searches are user-triggered,
+bounded to 50 results/page, 20 pages, 7/30/90 days and a 15-second request
+timeout. Scope is active/latest versions, with selected competition notice
+types and a future-or-current UTC date filter. This is not exhaustive coverage
+of TED or the world. Current-page keyword and buyer-country filters do not
+search the entire dataset. Buyer location is not the place of performance.
+
+Opening a result for review prefills the official notice link, title, buyer,
+reference and explanatory notes; value, project country, exact bid deadline,
+eligibility and owner are not inferred. The team must check applicable lots,
+amendments, time zone and bidder qualifications. Nothing is saved until the
+existing form is submitted. Duplicate checks use the TED publication reference
+in the current organisation, not a unique procurement identifier; different
+versions and simultaneous saves can still create duplicates.
+
+Before merge: verify actual TED API response fields and query syntax with a
+live authenticated preview search, error/timeout handling, pagination,
+multilingual titles, duplicate prevention, manual review and cross-org
+access. Run the full build, typecheck and Vitest suite. Review production
+rate limits and caching before enabling scheduled searches. No scheduled
+monitoring, notifications, other automated sources, AI analysis, new
+database migrations or paid service integrations are included.
