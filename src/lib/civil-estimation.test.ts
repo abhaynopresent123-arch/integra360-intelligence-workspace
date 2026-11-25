@@ -14,7 +14,7 @@ const settings = { currency: "INR", overhead: "10", contingency: "5", profit: "2
 describe("civil estimate", () => {
   it("applies resource consumption, overhead, contingency, markup and tax in order", () => {
     const e = calculateEstimate([item], settings);
-    expect(e.lines[0].directUnit).toBe(450);
+    expect(e.lines[0]?.directUnit).toBe(450);
     expect(e.direct).toBe(4500);
     expect(e.overhead).toBe(450);
     expect(e.contingency).toBe(247.5);
@@ -42,9 +42,9 @@ describe("civil estimate", () => {
     expect(() => calculateEstimate([], settings)).toThrow();
   });
   it("rounds resource costs and permits explicitly zero resource costs", () => {
-    const e = calculateEstimate([{ ...item, quantity: "3", resources: [{ ...item.resources[0], consumption: "1", rate: "1.005" }] }], DEFAULT_SETTINGS);
+    const e = calculateEstimate([{ ...item, quantity: "3", resources: [{ ...item.resources[0]!, consumption: "1", rate: "1.005" }] }], DEFAULT_SETTINGS);
     expect(e.direct).toBe(3.03);
-    const zero = calculateEstimate([{ ...item, resources: [{ ...item.resources[0], rate: "0" }] }], DEFAULT_SETTINGS);
+    const zero = calculateEstimate([{ ...item, resources: [{ ...item.resources[0]!, rate: "0" }] }], DEFAULT_SETTINGS);
     expect(zero.bid).toBe(0);
     expect(zero.marginPct).toBeNull();
   });
