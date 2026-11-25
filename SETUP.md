@@ -213,3 +213,84 @@ Before merge, run typecheck, build and Vitest; test item/resource editing,
 CSV export and mobile forms, review calculation assumptions with a
 qualified estimator, and verify authenticated access. Do not use for
 binding submissions without independent review.
+
+
+## Phases 4–8 — Business Operations Studio (consolidated draft)
+
+Open Workspace → Tools & modules → Business operations. Civil estimation is
+preserved in its own tab. Six local registers support record creation, editing,
+deletion, text filtering, 15-row pagination, calculated summaries and
+spreadsheet-compatible CSV export. No real data is seeded. Limit: 500 rows per
+register.
+
+- Project programme: date-wise work packages, RD/chainage text, responsible
+  team, quantities, manual planned/actual dates and a relative Gantt view.
+  No critical-path dependencies, automated schedules or verified chainage
+  calculations. Production groups use exact project/activity/unit labels.
+- Daily site progress: day/night/full-day activity, RD, gantry, planned/actual
+  output, manpower, plant, materials, rostered and stoppage hours. Available
+  hours = rostered - handover - other stoppage. Enter actual shift handovers
+  and roster-change windows; avoid double counting overlapping records.
+- Finance: expected/actual cash receipts and payments, dates, references and
+  currency-separated totals. A single row represents one cash movement
+  record; split instalments into separate rows. No double-entry ledger,
+  accounting reconciliation, tax filing or currency conversion.
+- HR: daily-rate INR wage worksheet. Gross = payable days × daily wage +
+  overtime hours × hourly rate + allowances; net = gross - employee PF,
+  ESI and other entered deductions; employer cost = gross + entered employer
+  contributions. These inputs are approved manual amounts, not statutory
+  calculations. Reject negative net wages and repeat employee/project/period
+  records. No legal payroll, PF/EPS split rules, payslip certification or
+  biometric attendance.
+- Legal: obligations, references, deadlines, responsible roles and manual
+  evidence/closure notes; current-day/overdue counts use browser local dates.
+  No legal opinions, filing, automatic notices or notifications.
+- Academy: planned publication dates, channel, division, audience, learning
+  objective, status, source and URL; a deterministic educational outline.
+  No AI video generation, account creation, posting or analytics integration.
+
+All six registers are held in component memory, not in a database,
+localStorage or model service. They are discarded on leaving/reloading the
+workspace. The versioned JSON backup/restore is user-initiated and checks
+the current organisation ID, field validation and row limits. Restoration
+requires confirmation before replacing existing drafts. The backup is
+unencrypted, not an access-control mechanism, and includes all six
+registers (potentially confidential wage/finance data). Use only approved
+storage and trusted devices; avoid sensitive identifiers. CSV exports
+neutralise formula-like text. Backup limit 8 MB; estimates and tender
+document reviews have their own separate exports and are not included.
+
+## Consolidated release gate
+
+The integrated branch includes the draft work from PRs 1–5. Review the
+consolidated diff against main; do not merge each stacked PR as well if
+the consolidated branch is merged. No main-branch merge or publication is
+performed as part of this draft.
+
+Before release:
+1. Install dependencies from the checked-in lockfile in a trusted test
+   environment. Run bun install --frozen-lockfile, bunx tsc --noEmit,
+   bun run test, and bun run build. Inspect actual failures and fix them.
+2. Verify first-admin provisioning and signup disabled before any
+   production login, and exercise invitation/reset flows and cross-org
+   RLS with synthetic accounts. Confirm migration 0001 in test backend.
+3. Smoke-test TED live response/field syntax, CSV imports and partial
+   retries, local review privacy, estimation rounding, all six registers,
+   mobile interaction, backup restoration and formula-safe exports.
+4. Review site content, pricing/tax/HR/legal assumptions and company
+   credentials; use independent qualified reviewers for binding decisions.
+5. Persistent multi-user ERP data needs separately approved
+   organisation-scoped database schemas, RLS, audit history, permissions,
+   backups and retention. Secrets and schema changes are managed via
+   the existing Lovable backend workflow. Generative AI requires approved
+   server-side model service and explicit data-transfer safeguards.
+6. Scheduled tender alerts, India/worldwide automated feeds, financial
+   accounting, statutory payroll, contract automation and social account
+   integrations require additional development/testing. Do not label
+   these as live or automated.
+7. Approve production domain, hosting costs, launch and privacy policy
+   only after tests and security review are satisfactory.
+
+This release is an integrated local-tool MVP draft, not a production-ready
+ERP. No additional subscriptions, new schema changes, or paid integrations
+are included in Phases 4–8.
