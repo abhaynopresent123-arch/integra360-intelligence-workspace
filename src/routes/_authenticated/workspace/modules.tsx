@@ -4,11 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { Bot, Briefcase, Calculator, KanbanSquare, Scale } from "lucide-react";
 
 import { PageHeader, Panel } from "@/components/workspace/parts";
+import { CivilEstimationStudio } from "@/components/workspace/CivilEstimationStudio";
 import { getAiIntegrationStatus } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/workspace/modules")({
   head: () => ({
-    meta: [{ title: "Coming soon | Integra360 workspace" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [{ title: "Tools & modules | Integra360 workspace" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: Modules,
 });
@@ -27,9 +28,11 @@ function Modules() {
   return (
     <>
       <PageHeader
-        title="Coming soon"
-        description="These modules are planned but not built yet. Nothing below is active and no data is collected for them."
+        title="Tools & modules"
+        description="Use the local civil estimation studio. Additional business modules below remain planned."
       />
+      <CivilEstimationStudio />
+      <h2 className="mb-4 font-display text-xl">Coming soon</h2>
       <ul className="grid gap-5 md:grid-cols-2">
         {MODULES.map((m) => (
           <li key={m.name}>
