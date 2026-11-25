@@ -11,7 +11,7 @@ type Existing = ImportContext["existing"];
 async function readExisting(organizationId: string): Promise<Existing> {
   const result: Existing = [];
   const size = 500;
-  for (let start = 0; ; start += size) {
+  for (let start = 0; ;) {
     const { data, error } = await supabase.from("tenders")
       .select("id,title,reference_no,deadline_at")
       .eq("organization_id", organizationId).order("id").range(start, start + size - 1);
@@ -19,7 +19,7 @@ async function readExisting(organizationId: string): Promise<Existing> {
     if (!data?.length) return result;
     result.push(...data);
     // Request the next page even if a server-side response limit shortened this one.
-    if (data.length < size) return result;
+    start += data.length;
   }
 }
 
@@ -93,6 +93,8 @@ export function TenderImportDialog({ organizationId, userId, members, onClose, o
       if (rows.length > MAX_IMPORT_ROWS + 1 && rows.slice(1).filter((row) => row.some((cell) => cell.trim())).length > MAX_IMPORT_ROWS) {
         throw new Error("Maximum 2,000 data rows per file.");
       }
+      if ((rows[0]?.length ?? 0) > 100) throw new Error("Maximum 100 columns per file.");
+      if (rows.length > 10000) throw new Error("Too many blank or data rows. Remove empty rows before uploading.");
       if (!rows[0]?.some((cell) => cell.trim())) throw new Error("The first row must contain column headings.");
       const [id, records] = await Promise.all([fileIdentity(bytes), readExisting(organizationId)]);
       setExisting(records);
@@ -205,14 +207,21 @@ export function TenderImportDialog({ organizationId, userId, members, onClose, o
                   <p className="text-sm" aria-live="polite">{preview.ready} ready · {preview.duplicates} duplicates · {preview.invalid} invalid · {preview.total} total</p>
                   <div className="overflow-x-auto rounded-lg border border-border">
                     <table className="w-full text-left text-xs">
-                      <thead><tr>{["Row", "Status", "Title / reference", "Deadline (UTC)", "Problems"].map((h) => <th key={h} scope="col" className="p-2">{h}</th>)}</tr></thead>
+                      <thead><tr>{["Row", "Status", "Title / reference", "Deadline (UTC)", "Mapped values / problems"].map((h) => <th key={h} scope="col" className="p-2">{h}</th>)}</tr></thead>
                       <tbody className="divide-y divide-border">
                         {preview.rows.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map((row) => (
                           <tr key={row.record} className="align-top">
                             <td className="p-2">{row.record}</td><td className="p-2">{row.status}</td>
                             <td className="max-w-56 break-words p-2">{row.values.title || "—"}<br />{row.values.reference_no}</td>
                             <td className="p-2">{row.tender?.deadline_at || "—"}</td>
-                            <td className="max-w-64 break-words p-2">{row.messages.join(" ") || "—"}</td>
+                            <td className="max-w-64 break-words p-2">
+                              {row.messages.length > 0 && <p>{row.messages.join(" ")}</p>}
+                              <details><summary className="cursor-pointer text-primary">Mapped values</summary>
+                                <dl className="mt-1 space-y-1">{IMPORT_FIELDS.filter((field) => mapping[field.key] !== undefined).map((field) => (
+                                  <div key={field.key}><dt className="font-medium">{field.label}</dt><dd className="whitespace-pre-wrap break-words">{row.values[field.key] || "—"}</dd></div>
+                                ))}</dl>
+                              </details>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
