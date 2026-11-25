@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { DecisionBadge, EmptyState, PageHeader } from "@/components/workspace/parts";
 import { TenderForm, type TenderPayload } from "@/components/workspace/TenderForm";
+import { TenderSources } from "@/components/workspace/TenderSources";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -124,6 +125,8 @@ function TendersPage() {
           </>
         }
       />
+
+      <TenderSources onAdd={() => setEditing("new")} />
 
       <form role="search" aria-label="Filter tenders" className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" onSubmit={(e) => e.preventDefault()}>
         <div>
