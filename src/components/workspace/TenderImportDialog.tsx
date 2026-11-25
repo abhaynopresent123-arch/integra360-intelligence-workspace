@@ -28,8 +28,8 @@ async function readExisting(organizationId: string): Promise<Existing> {
 // overwrite rows already saved. Corrected rows can be submitted in a new file.
 async function fileIdentity(bytes: ArrayBuffer): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  digest[6] = (digest[6] & 15) | 128;
-  digest[8] = (digest[8] & 63) | 128;
+  digest[6] = ((digest[6] ?? 0) & 15) | 128;
+  digest[8] = ((digest[8] ?? 0) & 63) | 128;
   const hex = Array.from(digest.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
@@ -98,7 +98,7 @@ export function TenderImportDialog({ organizationId, userId, members, onClose, o
       if (!rows[0]?.some((cell) => cell.trim())) throw new Error("The first row must contain column headings.");
       const [id, records] = await Promise.all([fileIdentity(bytes), readExisting(organizationId)]);
       setExisting(records);
-      setMapping(guessMapping(rows[0]));
+      setMapping(guessMapping(rows[0] ?? []));
       setGrid(rows);
       setFileId(id);
       setFileName(file.name);
@@ -186,11 +186,11 @@ export function TenderImportDialog({ organizationId, userId, members, onClose, o
                       {field.label}{field.required ? " (required)" : ""}
                       <select className="field mt-1" value={mapping[field.key] ?? ""} onChange={(e) => {
                         const v = e.target.value;
-                        setMapping((m) => ({ ...m, [field.key]: v === "" ? undefined : Number(v) }));
+                        setMapping((m) => { const next = { ...m }; if (v === "") delete next[field.key]; else next[field.key] = Number(v); return next; });
                         setConfirmed(false); setPage(0);
                       }}>
                         <option value="">Not mapped</option>
-                        {grid[0].map((heading, index) => <option key={index} value={index}>{index + 1}: {heading || "(blank)"}</option>)}
+                        {(grid[0] ?? []).map((heading, index) => <option key={index} value={index}>{index + 1}: {heading || "(blank)"}</option>)}
                       </select>
                     </label>
                   ))}
