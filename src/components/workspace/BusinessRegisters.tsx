@@ -40,7 +40,9 @@ export function BusinessRegisters({ organizationId }: { organizationId: string }
   }
   function edit(index: number | null) {
     setDeleteIndex(null); setError(""); setNotice("");
-    setEditor({index,row:index===null?blankRow(active):{...rows[index]}});
+    const existing = index === null ? null : rows[index];
+    if (index !== null && !existing) return;
+    setEditor({index,row:existing ? {...existing} : blankRow(active)});
   }
   function save() {
     if (!editor) return;
@@ -48,7 +50,7 @@ export function BusinessRegisters({ organizationId }: { organizationId: string }
       const row=validateRow(active,editor.row);
       if (editor.index===null && rows.length>=MAX_ROWS) throw new Error("Register limit reached.");
       // Prevent accidental repeat wage entries in the same project/pay period.
-      if(active==="payroll" && rows.some((r,i)=>i!==editor.index && r.employee.toLowerCase()===row.employee.toLowerCase() && r.project.toLowerCase()===row.project.toLowerCase() && r.period===row.period)) throw new Error("A wage record already exists for this employee, project and period.");
+      if(active==="payroll" && rows.some((r,i)=>i!==editor.index && (r["employee"] ?? "").toLowerCase()===(row["employee"] ?? "").toLowerCase() && (r["project"] ?? "").toLowerCase()===(row["project"] ?? "").toLowerCase() && (r["period"] ?? "")===(row["period"] ?? ""))) throw new Error("A wage record already exists for this employee, project and period.");
       setBook(old=>({...old,[active]:editor.index===null?[...old[active],row]:old[active].map((r,i)=>i===editor.index?row:r)}));
       setEditor(null); setError(""); setNotice("Draft record saved in memory.");
     } catch(e) { setError(e instanceof Error?e.message:"Cannot save record."); }
@@ -97,12 +99,12 @@ export function BusinessRegisters({ organizationId }: { organizationId: string }
           <h4 className="font-semibold">{editor.index===null?"New":"Edit"} record</h4>
           <div className="grid gap-3 sm:grid-cols-2">
             {register.fields.map(f=><label key={f.key} className={"block text-sm "+(f.kind==="notes"?"sm:col-span-2":"")}>{f.label}{f.required?" *":""}
-              {f.kind==="select"?<select className="field mt-1" value={editor.row[f.key]} onChange={e=>setEditor(old=>old?{...old,row:{...old.row,[f.key]:e.target.value}}:old)}>{f.options?.map(o=><option key={o}>{o}</option>)}</select>
-              :f.kind==="notes"?<textarea rows={3} className="field mt-1 h-auto py-2" maxLength={4000} value={editor.row[f.key]} onChange={e=>setEditor(old=>old?{...old,row:{...old.row,[f.key]:e.target.value}}:old)} />
-              :<input type={f.kind==="date"?"date":"text"} inputMode={f.kind==="number"?"decimal":undefined} className="field mt-1" maxLength={f.kind==="number"?24:300} value={editor.row[f.key]} onChange={e=>setEditor(old=>old?{...old,row:{...old.row,[f.key]:e.target.value}}:old)} />}
+              {f.kind==="select"?<select className="field mt-1" value={editor.row[f.key] ?? ""} onChange={e=>setEditor(old=>old?{...old,row:{...old.row,[f.key]:e.target.value}}:old)}>{f.options?.map(o=><option key={o}>{o}</option>)}</select>
+              :f.kind==="notes"?<textarea rows={3} className="field mt-1 h-auto py-2" maxLength={4000} value={editor.row[f.key] ?? ""} onChange={e=>setEditor(old=>old?{...old,row:{...old.row,[f.key]:e.target.value}}:old)} />
+              :<input type={f.kind==="date"?"date":"text"} inputMode={f.kind==="number"?"decimal":undefined} className="field mt-1" maxLength={f.kind==="number"?24:300} value={editor.row[f.key] ?? ""} onChange={e=>setEditor(old=>old?{...old,row:{...old.row,[f.key]:e.target.value}}:old)} />}
             </label>)}
           </div>
-          {active==="academy"&&<Button type="button" variant="outline" onClick={()=>setEditor(old=>old?{...old,row:{...old.row,script:[old.row.script,"Draft outline (not AI-generated)","Hook: introduce "+(old.row.topic||"the topic"),"Explain: "+(old.row.objective||"the learning objective"),"Example: add a verified practical example","Recap: key points and sources","Call to action: invite questions or further learning"].filter(Boolean).join("\n").slice(0,4000)}}:old)}>Append educational outline</Button>}
+          {active==="academy"&&<Button type="button" variant="outline" onClick={()=>setEditor(old=>old?{...old,row:{...old.row,script:[old.row["script"],"Draft outline (not AI-generated)","Hook: introduce "+(old.row["topic"]||"the topic"),"Explain: "+(old.row["objective"]||"the learning objective"),"Example: add a verified practical example","Recap: key points and sources","Call to action: invite questions or further learning"].filter(Boolean).join("\n").slice(0,4000)}}:old)}>Append educational outline</Button>}
           <div className="flex gap-2"><Button type="button" onClick={save}>Save draft record</Button><Button type="button" variant="outline" onClick={()=>{setEditor(null);setError("");}}>Cancel</Button></div>
         </div>}
         {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
