@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795601018831,
+      "tag": "0000_integra360_workspace_foundation",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Menu, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+import { Logo } from "@/components/site/Logo";
+import { Button } from "@/components/ui/button";
+import { sessionQuery } from "@/lib/session";
+
+const NAV = [
+  { to: "/services", label: "Divisions" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Enquire" },
+] as const;
+
+function WorkspaceButton({ onClick }: { onClick?: () => void }) {
+  const { data: email } = useQuery(sessionQuery);
+  return email ? (
+    <Button asChild size="sm">
+      <Link to="/workspace" {...(onClick ? { onClick } : {})}>
+        Open workspace
+      </Link>
+    </Button>
+  ) : (
+    <Button asChild size="sm" variant="outline">
+      <Link to="/auth" {...(onClick ? { onClick } : {})}>
+        Partner sign in
+      </Link>
+    </Button>
+  );
+}
+
+export function SiteLayout({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+          <Link to="/" aria-label="Integra360 home">
+            <Logo />
+          </Link>
+          <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+            {NAV.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                activeProps={{ className: "text-foreground" }}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <WorkspaceButton />
+          </nav>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X /> : <Menu />}
+          </Button>
+        </div>
+        {open && (
+          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border/70 px-5 py-4 md:hidden">
+            <ul className="flex flex-col gap-1">
+              {NAV.map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-md px-2 py-3 text-base text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="pt-3">
+                <WorkspaceButton onClick={() => setOpen(false)} />
+              </li>
+            </ul>
+          </nav>
+        )}
+      </header>
+
+      <main id="main" className="flex-1">
+        {children}
+      </main>
+
+      <footer className="border-t border-border/70 bg-surface-deep">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <Logo />
+            <p className="mt-4 max-w-xs font-display text-xl italic text-muted-foreground">
+              Integrated Expertise. Infinite Possibilities.
+            </p>
+          </div>
+          <div>
+            <h2 className="eyebrow">Explore</h2>
+            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+              {NAV.map((item) => (
+                <li key={item.to}>
+                  <Link to={item.to} className="hover:text-foreground">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="eyebrow">Partners</h2>
+            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+              <li>
+                <Link to="/auth" className="hover:text-foreground">
+                  Partner workspace sign in
+                </Link>
+              </li>
+              <li>Access is by invitation only.</li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-border/50">
+          <p className="mx-auto max-w-6xl px-5 py-5 text-xs text-muted-foreground">
+            © {new Date().getFullYear()} Integra360 Consulting &amp; Intelligence.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export function PageHero({ eyebrow, title, intro }: { eyebrow: string; title: string; intro: string }) {
+  return (
+    <section className="bg-blueprint border-b border-border/70">
+      <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
+        <p className="eyebrow">{eyebrow}</p>
+        <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[1.05] md:text-6xl">{title}</h1>
+        <p className="mt-6 max-w-2xl text-lg text-muted-foreground">{intro}</p>
+      </div>
+    </section>
+  );
+}
