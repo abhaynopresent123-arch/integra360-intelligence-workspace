@@ -1,0 +1,61 @@
+# Integra360 Consulting & Intelligence: setup and testing notes (v1)
+
+## What is in v1
+
+- Public site: home, about, six divisions (Civil, Finance, HR, Legal, AI, Academy) with a detail page each, enquiry form.
+- Private workspace for DJB CONSTRUCTIONS at `/workspace`: Tender Intelligence dashboard, tenders (add, edit, delete, filters, CSV export), team and invitations, website enquiries (admins), fictional examples, coming-soon modules.
+- Not in v1 on purpose: live tender feeds, AI features, finance / HR / legal / project modules (shown as coming soon only).
+
+## First-time setup (do this once)
+
+1. In Lovable open **More → Users → Add user → Create new user** and create your own account (email + password).
+2. Open the preview, choose **Partner sign in** and sign in.
+3. The first confirmed account to sign in becomes the **admin** of DJB CONSTRUCTIONS. After that, nobody gets access without an invitation.
+4. Invite colleagues from **Workspace → Team → Invite a person** and choose their role.
+
+Public registration is switched off. Do not switch it back on: the first-admin rule in step 3 relies on it until the first admin exists.
+
+## Roles
+
+| Role | Tenders | Team and invitations | Website enquiries |
+| --- | --- | --- | --- |
+| Admin | view, add, edit, delete | manage | read, delete |
+| Partner | view, add, edit, delete | view members | no access |
+| Staff | view, add, edit | view members | no access |
+
+An admin cannot change or remove their own role, so an organisation always keeps at least one admin.
+
+## How access is enforced
+
+- Every business table has row-level security in the database. A person only sees rows of an organisation they belong to; the browser cannot override this.
+- Roles live in their own table (`user_roles`), never on the profile.
+- Visitors who are not signed in can do exactly one thing with the database: submit an enquiry.
+- The only privileged operation (sending an invitation email) runs on the server, after the database confirms the caller is an admin (`src/lib/team.functions.ts`).
+- No secret keys are in browser code.
+
+## Future AI
+
+`src/lib/ai.functions.ts` holds the server-side entry points. They already check sign-in and organisation access and currently answer "not enabled". Add model calls only inside those handlers, with keys read on the server.
+
+## Fictional examples
+
+`src/lib/example-tenders.ts` is a static list shown only on **Workspace → Examples**, labelled fictional. It is never stored in the database, never exported and never counted on the dashboard.
+
+## Testing
+
+Automated: `bunx vitest run` (role rules, dashboard metrics, filters, time-zone conversion, CSV export).
+
+Checked by hand on 25 Nov 2026 with a temporary test account:
+
+- Signed-out visitor opening `/workspace` is sent to sign in.
+- Signed-out requests to tenders, enquiries, roles, profiles, invitations and organisations return nothing.
+- Enquiry form saves a message; an admin can read and delete it.
+- Add, edit, filter, export and delete a tender; dashboard numbers follow the data.
+- A staff member's delete request is refused by the database.
+
+Not yet checked: delivery of invitation and password-reset emails, and the invited person's "set your password" step. Test these with a real colleague's address before relying on them. If an invitation email does not arrive, create the person under **More → Users → Add user**; they receive their role on first sign-in as long as the invitation is listed under Team.
+
+## Before going public
+
+- Review the division descriptions in `src/lib/divisions.ts`; they are drafts.
+- Publishing has not been done and nothing has been purchased.

@@ -40,10 +40,13 @@ const STANDARD_CHECKLIST = [
   "Key personnel and equipment available",
 ];
 
+// Shown first; browsers list some zones under older names (e.g. Asia/Calcutta).
+const COMMON_ZONES = ["UTC", "Asia/Kolkata", "Asia/Dubai", "Asia/Riyadh", "Asia/Singapore", "Africa/Nairobi", "Africa/Johannesburg", "Europe/London", "America/New_York"];
+
 function timeZones(current: string): string[] {
   const intl = Intl as unknown as { supportedValuesOf?: (key: string) => string[] };
-  const list = intl.supportedValuesOf?.("timeZone") ?? ["Asia/Kolkata", "Asia/Dubai", "Europe/London", "Africa/Nairobi", "America/New_York"];
-  return Array.from(new Set(["UTC", current, ...list]));
+  const list = intl.supportedValuesOf?.("timeZone") ?? [];
+  return Array.from(new Set([current, ...COMMON_ZONES, ...list]));
 }
 
 function browserTimeZone(): string {
