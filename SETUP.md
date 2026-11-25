@@ -130,3 +130,42 @@ access. Run the full build, typecheck and Vitest suite. Review production
 rate limits and caching before enabling scheduled searches. No scheduled
 monitoring, notifications, other automated sources, AI analysis, new
 database migrations or paid service integrations are included.
+
+
+## Phase 2D — Tender Document Analyst (draft, local mode)
+
+Workspace → Tenders → Tender Document Analyst. Paste readable text from an
+official notice or load a UTF-8 .txt file (up to 1 MB and 150,000 characters).
+PDF, DOCX, images, scans, OCR and direct document extraction are not supported.
+For longer documents, review sections individually. The rule-based scanner
+flags candidate lines for nine categories, including qualification, EMD,
+performance guarantees, technical scope, programme, payment, delay damages,
+contract/dispute terms and submission. It shows at most 12 excerpts per
+category and explicitly reports the total number of matched lines. Text
+line numbers are not original PDF page numbers.
+
+Reviewer status and clause references/notes are manually entered. A status
+other than unreviewed requires notes to count as recorded. No keyword match
+does not mean a requirement is absent. Verify amounts, currencies, dates,
+exceptions, definitions, amendments and cross-referenced clauses in the
+original documents. No automatic compliance, eligibility, legal advice or
+bid/no-bid decision is produced.
+
+The review tool holds input and notes in component memory, does not send
+them to a server/model, and does not store them in localStorage or the
+workspace database. Reloading/leaving the page discards the review.
+Download the plain-text draft report explicitly if needed; it may contain
+confidential material and should be stored securely. Do not assume the
+overall browser or hosting environment is immune to extensions, monitoring
+or other data exposure. No production records or authentication settings are
+changed. AI remains disabled in the existing server integration; a future
+model integration must use the approved server-side gateway with
+organisation authorization, explicit document-transfer approval, data
+minimisation, prompt-injection safeguards and usage limits.
+
+Before merging: run full typecheck/build and Vitest (including
+tender-analyst.test.ts), verify local-file loading and invalid/oversized
+inputs, check report download, confirm no document content appears in
+network requests/logs, confirm signed-out access is blocked, and test
+mobile keyboard interaction and resetting review state. Use synthetic
+tender text, not real confidential documents, during testing.
