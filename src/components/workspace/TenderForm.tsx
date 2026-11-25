@@ -38,6 +38,11 @@ const STANDARD_CHECKLIST = [
   "Similar work experience requirement met",
   "Bid security / earnest money arranged",
   "Key personnel and equipment available",
+  "Working capital and project cash flow reviewed",
+  "Geographic and local registration restrictions reviewed",
+  "Joint venture or subcontracting conditions reviewed",
+  "Latest amendments and submission deadline verified",
+  "Technical and commercial conditions reviewed by responsible person",
 ];
 
 // Shown first; browsers list some zones under older names (e.g. Asia/Calcutta).
@@ -198,6 +203,7 @@ export function TenderForm({
 
           <fieldset className="rounded-lg border border-border p-4">
             <legend className="px-1 text-sm font-medium">Eligibility checklist</legend>
+            <p className="mb-3 text-xs text-muted-foreground">Tick only requirements confirmed against the latest notice and supporting evidence. Unticked means not confirmed, not necessarily ineligible. Tailor the list to the notice and record evidence references or reasons for non-applicability in Notes. This is a manual review, not an eligibility guarantee.</p>
             {items.length === 0 && <p className="text-sm text-muted-foreground">No eligibility points yet.</p>}
             <ul className="space-y-2">
               {items.map((item, i) => (
