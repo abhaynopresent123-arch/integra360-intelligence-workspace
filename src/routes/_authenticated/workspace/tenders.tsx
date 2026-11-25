@@ -8,6 +8,7 @@ import { DecisionBadge, EmptyState, PageHeader } from "@/components/workspace/pa
 import { TenderForm, type TenderPayload } from "@/components/workspace/TenderForm";
 import { TenderSources } from "@/components/workspace/TenderSources";
 import { TenderRadar } from "@/components/workspace/TenderRadar";
+import { TenderAnalyst } from "@/components/workspace/TenderAnalyst";
 import type { RadarNotice } from "@/lib/tender-radar";
 import { TenderImportDialog } from "@/components/workspace/TenderImportDialog";
 import {
@@ -144,6 +145,8 @@ function TendersPage() {
 
       <TenderSources onAdd={openNew} />
       <TenderRadar organizationId={ws.organizationId} existing={all} onReview={(notice) => { setRadarSeed(notice); setEditing("new"); }} />
+
+      <TenderAnalyst />
 
       <form role="search" aria-label="Filter tenders" className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" onSubmit={(e) => e.preventDefault()}>
         <div>
