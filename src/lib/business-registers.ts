@@ -67,16 +67,16 @@ export function validateRow(id: RegisterId, input: unknown): DraftRow {
     if (f.kind === "select" && !f.options?.includes(v)) throw new Error(f.label + ": invalid option.");
     row[f.key] = v;
   }
-  if (id === "schedule" && row.end < row.start) throw new Error("Planned finish must be on or after start.");
+  if (id === "schedule" && (row["end"] ?? "") < (row["start"] ?? "")) throw new Error("Planned finish must be on or after start.");
   if (id === "daily" && dailyHours(row) < 0) throw new Error("Handover and stoppage cannot exceed rostered hours.");
   if (id === "finance") {
-    if (amount(row,"actual") > 0 && !row.paid) throw new Error("Actual cash date is required for cash received or paid.");
-    if (row.currency === "Other" && !/^[A-Z]{3}$/.test(row.otherCurrency)) throw new Error("Enter a three-letter currency code.");
+    if (amount(row,"actual") > 0 && !(row["paid"] ?? "")) throw new Error("Actual cash date is required for cash received or paid.");
+    if ((row["currency"] ?? "") === "Other" && !/^[A-Z]{3}$/.test((row["otherCurrency"] ?? ""))) throw new Error("Enter a three-letter currency code.");
   }
   if (id === "payroll" && payrollAmounts(row).net < 0) throw new Error("Deductions exceed gross wages; review inputs.");
-  if (id === "legal" && ["Completed", "Not applicable"].includes(row.status) && !row.evidence && !row.remarks) throw new Error("Record evidence or reason for closure.");
-  if (id === "academy" && ["Approved","Published"].includes(row.status) && !row.source) throw new Error("Enter a fact-check / approval reference.");
-  if (id === "academy" && row.status === "Published" && !row.link) throw new Error("Enter the published URL.");
+  if (id === "legal" && ["Completed", "Not applicable"].includes((row["status"] ?? "")) && !(row["evidence"] ?? "") && !(row["remarks"] ?? "")) throw new Error("Record evidence or reason for closure.");
+  if (id === "academy" && ["Approved","Published"].includes((row["status"] ?? "")) && !(row["source"] ?? "")) throw new Error("Enter a fact-check / approval reference.");
+  if (id === "academy" && (row["status"] ?? "") === "Published" && !(row["link"] ?? "")) throw new Error("Enter the published URL.");
   return row;
 }
 
@@ -86,20 +86,20 @@ export function registerMetrics(id: RegisterId, rows: DraftRow[], today: string)
   if (id === "schedule" || id === "daily") {
     const groups = new Map<string, { p: number; a: number }>();
     for (const row of rows) {
-      const key = row.project + " / " + row.activity + " / " + row.unit;
+      const key = (row["project"] ?? "") + " / " + (row["activity"] ?? "") + " / " + (row["unit"] ?? "");
       const g = groups.get(key) ?? { p: 0, a: 0 };
       g.p += amount(row,"planned"); g.a += amount(row,"actual"); groups.set(key,g);
     }
     for (const [key, g] of groups) result.push({ label: key + " — actual / planned", value: fmt(g.a) + " / " + fmt(g.p) + " (" + (g.p > 0 ? fmt(g.a / g.p * 100) + "%" : "no target") + ")" });
-    if (id === "schedule") result.push({ label: "Past planned finish, no actual finish", value: String(rows.filter((r) => r.end < today && !r.actualEnd).length) });
+    if (id === "schedule") result.push({ label: "Past planned finish, no actual finish", value: String(rows.filter((r) => (r["end"] ?? "") < today && !(r["actualEnd"] ?? "")).length) });
     if (id === "daily") result.push({ label: "Available shift-hours (sum of records; may overlap)", value: fmt(rows.reduce((a,r) => a + dailyHours(r),0)) });
   }
   if (id === "finance") {
     const groups = new Map<string, { expectedIn: number; expectedOut: number; actualIn: number; actualOut: number }>();
     for (const row of rows) {
-      const key = row.currency === "Other" ? row.otherCurrency : row.currency;
+      const key = (row["currency"] ?? "") === "Other" ? (row["otherCurrency"] ?? "") : (row["currency"] ?? "");
       const g = groups.get(key) ?? { expectedIn: 0, expectedOut: 0, actualIn: 0, actualOut: 0 };
-      if (row.type === "Receipt") { g.expectedIn += amount(row,"expected"); g.actualIn += amount(row,"actual"); }
+      if ((row["type"] ?? "") === "Receipt") { g.expectedIn += amount(row,"expected"); g.actualIn += amount(row,"actual"); }
       else { g.expectedOut += amount(row,"expected"); g.actualOut += amount(row,"actual"); }
       groups.set(key,g);
     }
@@ -109,17 +109,17 @@ export function registerMetrics(id: RegisterId, rows: DraftRow[], today: string)
     const totals = rows.reduce((a,r) => { const p = payrollAmounts(r); return { gross:a.gross+p.gross, deductions:a.deductions+p.deductions, net:a.net+p.net, employerCost:a.employerCost+p.employerCost }; }, {gross:0,deductions:0,net:0,employerCost:0});
     for (const [label,v] of Object.entries(totals)) result.push({ label: label + " (INR; selected records)", value: fmt(v) });
   }
-  if (id === "legal") result.push({ label:"Overdue open obligations", value:String(rows.filter((r) => r.due < today && !["Completed","Not applicable"].includes(r.status)).length) }, { label:"Due today",value:String(rows.filter((r) => r.due === today && !["Completed","Not applicable"].includes(r.status)).length) });
-  if (id === "academy") for (const status of ["Idea","Draft","Fact check","Approved","Published"]) result.push({label:status,value:String(rows.filter(r=>r.status===status).length)});
+  if (id === "legal") result.push({ label:"Overdue open obligations", value:String(rows.filter((r) => (r["due"] ?? "") < today && !["Completed","Not applicable"].includes((r["status"] ?? ""))).length) }, { label:"Due today",value:String(rows.filter((r) => (r["due"] ?? "") === today && !["Completed","Not applicable"].includes((r["status"] ?? ""))).length) });
+  if (id === "academy") for (const status of ["Idea","Draft","Fact check","Approved","Published"]) result.push({label:status,value:String(rows.filter(r=>(r["status"] ?? "")===status).length)});
   return result;
 }
 
 export function timeline(rows: DraftRow[]) {
   if (!rows.length) return [];
-  const starts = rows.map(r => Date.parse(r.start + "T00:00:00Z"));
-  const ends = rows.map(r => Date.parse(r.end + "T00:00:00Z") + 86400000);
+  const starts = rows.map(r => Date.parse((r["start"] ?? "") + "T00:00:00Z"));
+  const ends = rows.map(r => Date.parse((r["end"] ?? "") + "T00:00:00Z") + 86400000);
   const start = Math.min(...starts), end = Math.max(...ends), duration = end - start;
-  return rows.map((r,i) => ({ label:r.project + " / " + r.activity, start:r.start, end:r.end, left:(starts[i]-start)/duration*100, width:(ends[i]-starts[i])/duration*100 }));
+  return rows.map((r,i) => ({ label:(r["project"] ?? "") + " / " + (r["activity"] ?? ""), start:(r["start"] ?? ""), end:(r["end"] ?? ""), left:((starts[i] ?? start)-start)/duration*100, width:((ends[i] ?? start)-(starts[i] ?? start))/duration*100 }));
 }
 function csvCell(v: string | number): string {
   const str = String(v);
@@ -147,7 +147,7 @@ export function parseBackup(text: string, organizationId: string): DraftBook {
     if (r.id === "payroll") {
       const seen = new Set<string>();
       for (const row of result.payroll) {
-        const key = JSON.stringify([row.employee.toLowerCase(), row.project.toLowerCase(), row.period]);
+        const key = JSON.stringify([(row["employee"] ?? "").toLowerCase(), (row["project"] ?? "").toLowerCase(), (row["period"] ?? "")]);
         if (seen.has(key)) throw new Error("Duplicate employee/project/pay-period record in backup.");
         seen.add(key);
       }
