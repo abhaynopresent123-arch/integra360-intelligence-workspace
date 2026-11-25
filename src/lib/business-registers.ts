@@ -144,6 +144,14 @@ export function parseBackup(text: string, organizationId: string): DraftBook {
     const rows = raw[r.id];
     if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new Error("Invalid " + r.title + " register.");
     result[r.id] = rows.map(row=>validateRow(r.id,row));
+    if (r.id === "payroll") {
+      const seen = new Set<string>();
+      for (const row of result.payroll) {
+        const key = JSON.stringify([row.employee.toLowerCase(), row.project.toLowerCase(), row.period]);
+        if (seen.has(key)) throw new Error("Duplicate employee/project/pay-period record in backup.");
+        seen.add(key);
+      }
+    }
   }
   return result;
 }
