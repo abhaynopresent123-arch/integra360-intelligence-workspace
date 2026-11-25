@@ -137,6 +137,8 @@ export type Database = {
           eligibility: Json
           estimated_value: number | null
           id: string
+          import_id: string | null
+          import_row: number | null
           notes: string | null
           organization_id: string
           owner_id: string | null
@@ -157,6 +159,8 @@ export type Database = {
           eligibility?: Json
           estimated_value?: number | null
           id?: string
+          import_id?: string | null
+          import_row?: number | null
           notes?: string | null
           organization_id: string
           owner_id?: string | null
@@ -177,6 +181,8 @@ export type Database = {
           eligibility?: Json
           estimated_value?: number | null
           id?: string
+          import_id?: string | null
+          import_row?: number | null
           notes?: string | null
           organization_id?: string
           owner_id?: string | null
