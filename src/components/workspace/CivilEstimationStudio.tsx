@@ -78,15 +78,15 @@ export function CivilEstimationStudio() {
                 <Field label="Consumption per BOQ unit" numeric value={r.consumption} onChange={(v) => updateResource(i, j, { consumption: v })} />
                 <Field label="Rate per resource unit" numeric value={r.rate} onChange={(v) => updateResource(i, j, { rate: v })} />
               </div>
-              {estimate && <p className="text-xs text-muted-foreground">Cost per BOQ unit: {format(estimate.lines[i].resources[j].amountPerUnit)}</p>}
+              {estimate?.lines[i]?.resources[j] && <p className="text-xs text-muted-foreground">Cost per BOQ unit: {format(estimate.lines[i]!.resources[j]!.amountPerUnit)}</p>}
             </div>
           ))}
           <Button type="button" variant="outline" size="sm" disabled={item.resources.length >= MAX_RESOURCES} onClick={() => updateItem(i, { resources: [...item.resources, newResource()] })}><Plus /> Add resource</Button>
-          {estimate && <div className="grid gap-2 border-t border-border pt-3 text-sm sm:grid-cols-3">
-            <p>Direct unit rate: <strong>{format(estimate.lines[i].directUnit)}</strong></p>
-            <p>Estimated cost: <strong>{format(estimate.lines[i].cost)}</strong></p>
-            <p>Bid excluding tax: <strong>{format(estimate.lines[i].bid)}</strong></p>
-            <p>Indicative bid unit rate: <strong>{format(estimate.lines[i].indicativeBidUnit)}</strong></p>
+          {estimate?.lines[i] && <div className="grid gap-2 border-t border-border pt-3 text-sm sm:grid-cols-3">
+            <p>Direct unit rate: <strong>{format(estimate.lines[i]!.directUnit)}</strong></p>
+            <p>Estimated cost: <strong>{format(estimate.lines[i]!.cost)}</strong></p>
+            <p>Bid excluding tax: <strong>{format(estimate.lines[i]!.bid)}</strong></p>
+            <p>Indicative bid unit rate: <strong>{format(estimate.lines[i]!.indicativeBidUnit)}</strong></p>
           </div>}
         </Panel>
       ))}
