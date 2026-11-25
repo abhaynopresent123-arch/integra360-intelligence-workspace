@@ -169,3 +169,47 @@ inputs, check report download, confirm no document content appears in
 network requests/logs, confirm signed-out access is blocked, and test
 mobile keyboard interaction and resetting review state. Use synthetic
 tender text, not real confidential documents, during testing.
+
+
+## Phase 3 — Civil Estimation Studio (draft)
+
+Workspace → Tools & modules → Civil Estimation Studio. Prepare up to 100 BOQ
+items, each with up to 30 material, labour, equipment or other resource lines.
+Enter a single currency, positive BOQ quantities, nonnegative resource
+consumption per BOQ unit and verified resource prices. No market rates are
+provided. Currency is a three-letter label, not an exchange-rate conversion
+or validated ISO currency registry.
+
+Calculation sequence (per BOQ item):
+- Resource amount per BOQ unit = consumption × resource price, rounded to two decimals.
+- Direct unit rate = sum of resource amounts; direct cost = quantity × direct unit rate.
+- Overhead on direct cost; contingency on direct cost plus overhead.
+- Estimated cost = direct cost + overhead + contingency.
+- Profit markup on estimated cost; bid excluding tax = estimated cost + markup.
+- Tax allowance on bid excluding tax; gross bid = bid excluding tax + tax.
+- Indicative margin = markup / bid excluding tax; no margin is shown for zero bid.
+
+Amounts are rounded to two decimal places at each monetary step using
+JavaScript floating-point arithmetic and summed from item totals. This
+draft is not a certified decimal accounting system. Verify contractual
+measurement rules, currency minor units, final unit-rate rounding and tax
+treatment, especially at large values or near rounding boundaries. One
+optional uniform tax rate is not a determination of applicable taxes.
+Profit is a pricing assumption rather than realised profitability or a
+cash-flow forecast. No financing or inflation model is included.
+
+Inputs remain in browser component memory; export a CSV with BOQ summary,
+resource-level analysis and calculation basis before leaving the page.
+No persistent estimates, linked tender records, shared rate library,
+automatic quantity takeoff from drawings, XLSX/PDF export, or database
+changes are included. Handle exported costs securely.
+
+Verified a byte-identical copy of the pure calculation module by Git blob
+hash, strict standalone TypeScript compilation, and five Node assertion
+groups covering sequential calculation, totals, input validation, rounding
+and CSV formula protection. Vitest regression cases added but the full
+project suite, UI and database/security tests remain pending.
+Before merge, run typecheck, build and Vitest; test item/resource editing,
+CSV export and mobile forms, review calculation assumptions with a
+qualified estimator, and verify authenticated access. Do not use for
+binding submissions without independent review.
