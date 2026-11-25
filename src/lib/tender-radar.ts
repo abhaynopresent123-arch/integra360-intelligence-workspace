@@ -38,18 +38,18 @@ function localized(value: unknown): string[] {
   const direct = strings(value);
   if (direct.length) return direct;
   const map = object(value);
-  const english = strings(map.eng ?? map.ENG ?? map.en);
+  const english = strings(map["eng"] ?? map["ENG"] ?? map["en"]);
   if (english.length) return english;
   return Object.values(map).flatMap(strings);
 }
 
 export function parseTedResponse(value: unknown): { notices: RadarNotice[]; total: number | null; skipped: number } {
   const body = object(value);
-  if (body.timedOut === true || !Array.isArray(body.notices)) throw new Error("TED returned an incomplete or unexpected response.");
+  if (body["timedOut"] === true || !Array.isArray(body["notices"])) throw new Error("TED returned an incomplete or unexpected response.");
   const seen = new Set<string>();
   const notices: RadarNotice[] = [];
   let skipped = 0;
-  for (const entry of body.notices.slice(0, 50)) {
+  for (const entry of body["notices"].slice(0, 50)) {
     const raw = object(entry);
     const ref = strings(raw["publication-number"])[0];
     const title = localized(raw["notice-title"])[0];
@@ -67,7 +67,7 @@ export function parseTedResponse(value: unknown): { notices: RadarNotice[]; tota
       url: `https://ted.europa.eu/en/notice/${ref}/html`,
     });
   }
-  const total = typeof body.totalNoticeCount === "number" && Number.isSafeInteger(body.totalNoticeCount) && body.totalNoticeCount >= 0 ? body.totalNoticeCount : null;
+  const total = typeof body["totalNoticeCount"] === "number" && Number.isSafeInteger(body["totalNoticeCount"]) && body["totalNoticeCount"] >= 0 ? body["totalNoticeCount"] : null;
   return { notices, total, skipped };
 }
 
