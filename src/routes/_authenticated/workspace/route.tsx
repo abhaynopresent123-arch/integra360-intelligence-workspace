@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { ClipboardList, FlaskConical, Inbox, LayoutDashboard, Layers, LogOut, Users } from "lucide-react";
 
+import { IndividualStatus } from "@/components/workspace/IndividualStatus";
 import { PartnerWorkspace } from "@/components/workspace/PartnerWorkspace";
 import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
@@ -85,6 +86,7 @@ function WorkspaceLayout() {
             An active company membership is required. Contact the owner.
           </p>
         </div>
+        <IndividualStatus email={data.email} />
         <Button variant="outline" onClick={() => void signOut()}>
           Sign out
         </Button>
