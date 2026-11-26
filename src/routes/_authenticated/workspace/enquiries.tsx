@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { EmptyState, PageHeader, Panel } from "@/components/workspace/parts";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { canManageTeam } from "@/lib/tenders";
+import { ServiceInbox } from "@/components/workspace/ServiceInbox";
 import { useWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/workspace/enquiries")({
@@ -19,11 +19,13 @@ export const Route = createFileRoute("/_authenticated/workspace/enquiries")({
 function Enquiries() {
   const ws = useWorkspace();
   const queryClient = useQueryClient();
-  const allowed = canManageTeam(ws.role);
-  const { data, isLoading } = useQuery({
-    queryKey: ["enquiries"],
+  const allowed = ws.isOwner === true;
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["enquiries", ws.userId],
     enabled: allowed,
     queryFn: async () => {
+      const owner = await supabase.rpc("is_platform_owner");
+      if (owner.error || !owner.data) throw new Error("Owner access required");
       const { data, error } = await supabase.from("enquiries").select("*").order("created_at", { ascending: false }).limit(500);
       if (error) throw error;
       return data;
@@ -31,7 +33,9 @@ function Enquiries() {
   });
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("enquiries").delete().eq("id", id);
+      const owner = await supabase.rpc("is_platform_owner");
+      if (owner.error || !owner.data) throw new Error("Owner access required");
+      const { error } = await supabase.from("enquiries").delete().eq("id", id).select("id").single();
       if (error) throw error;
     },
     onSuccess: () => {
@@ -43,11 +47,14 @@ function Enquiries() {
 
   return (
     <>
-      <PageHeader title="Website enquiries" description="Messages sent through the public enquiry form. Visible to admins only." />
+      <ServiceInbox />
+      <PageHeader title="Website enquiries" description="Messages sent through the public enquiry form. Visible to the platform owner only." />
       {!allowed ? (
-        <EmptyState title="Admins only" text="Only an admin can read website enquiries." />
+        <EmptyState title="Owner only" text="Only the platform owner can read website enquiries." />
       ) : isLoading ? (
         <p className="text-muted-foreground">Loading…</p>
+      ) : isError ? (
+        <p role="alert">Website enquiries could not be loaded.</p>
       ) : !data || data.length === 0 ? (
         <EmptyState title="No enquiries yet" text="Messages from the public enquiry form will appear here." />
       ) : (
@@ -66,7 +73,7 @@ function Enquiries() {
                       {new Date(e.created_at).toLocaleString("en-GB")}
                     </p>
                   </div>
-                  <Button variant="ghost" size="sm" disabled={remove.isPending} onClick={() => remove.mutate(e.id)}>
+                  <Button variant="ghost" size="sm" disabled={remove.isPending} onClick={() => { if (window.confirm("Delete this enquiry permanently?")) remove.mutate(e.id); }}>
                     <Trash2 /> Delete
                   </Button>
                 </div>
