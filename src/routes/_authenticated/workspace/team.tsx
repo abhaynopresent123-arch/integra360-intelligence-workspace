@@ -78,7 +78,7 @@ function OwnerAccess() {
     </section>
     <section className={panel}>
       <h2 className="font-semibold">People and permissions</h2>
-      <p className="text-sm text-muted-foreground">Create a verified authentication user in Cloud Users first. They must sign in once to create a profile. Public signup and the partner interface are still closed in this beta.</p>
+      <p className="text-sm text-muted-foreground">Create a verified authentication user in Cloud Users first. They must sign in once to create a profile. Public signup remains closed. The restricted partner interface requires successful beta acceptance before deployment.</p>
       <label className="block">Registered person<select className={field} value={person} onChange={e=>{setPerson(e.target.value);setProject("");}}><option value="">Select a person</option>{eligible.map(p=><option key={p.id} value={p.id}>{p.email}</option>)}</select></label>
       {person&&!member&&<Button disabled={busy} onClick={()=>void act(()=>supabase.from("user_roles").insert({organization_id:org.id,user_id:person,role:"partner",status:"active"}),"Membership added. Grant specific permissions below.")}>Add to this company</Button>}
       {member&&<>
