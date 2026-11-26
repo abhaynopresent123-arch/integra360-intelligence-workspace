@@ -22,7 +22,7 @@ const NAV = [
   { to: "/workspace/examples", label: "Examples", icon: FlaskConical, exact: false, adminOnly: false },
   { to: "/workspace/team", label: "Access control", icon: Users, exact: false, adminOnly: true },
   { to: "/workspace/enquiries", label: "Enquiries", icon: Inbox, exact: false, adminOnly: true },
-  { to: "/workspace/modules", label: "Coming soon", icon: Layers, exact: false, adminOnly: false },
+  { to: "/workspace/modules", label: "Business ERP", icon: Layers, exact: false, adminOnly: false },
 ] as const;
 
 function WorkspaceLayout() {
