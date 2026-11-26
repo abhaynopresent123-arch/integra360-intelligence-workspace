@@ -69,20 +69,20 @@ select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001'
 insert into public.access_grants(organization_id,user_id,tool,action,project_id,granted_by) values
 ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','hr_records','view','30000000-0000-4000-8000-000000000001',auth.uid());
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
-do $begin
+do $$begin
  if (select count(*) from public.org_records)<>1 or not exists(select 1 from public.org_records where title='HR A1') then raise exception 'Project or wing isolation failed'; end if;
  update public.org_records set title='Unauthorized edit' where title='HR A1';
  if found then raise exception 'View grant permitted update'; end if;
  delete from public.org_records where title='HR A1';
  if found then raise exception 'View grant permitted deletion'; end if;
-end$;
+end$$;
 -- Public requests are insert-only; assigned company sees only explicitly granted requests.
 reset role;
 set local role anon;
 insert into public.service_enquiries(id,name,phone,location,service_type,details) values
 ('40000000-0000-4000-8000-000000000001','Test customer','9000000000','Test site','manual_labour','Test service request'),
 ('40000000-0000-4000-8000-000000000002','Test customer B','9000000001','Other site','skilled_trades','Second test request');
-do $begin
+do $$begin
  begin
   perform 1 from public.service_enquiries;
   raise exception 'Anonymous read permitted';
@@ -91,7 +91,7 @@ do $begin
   insert into public.service_enquiries(name,phone,location,service_type,details,assigned_org_id) values ('Test','9000000000','Test site','manual_labour','Unauthorized assignment','20000000-0000-4000-8000-000000000001');
   raise exception 'Public assignment permitted';
  exception when insufficient_privilege then null; end;
-end$;
+end$$;
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
@@ -101,7 +101,7 @@ insert into public.access_grants(organization_id,user_id,tool,action,granted_by)
 ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','service_enquiries','view',auth.uid()),
 ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','service_enquiries','edit',auth.uid());
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
-do $begin
+do $$begin
  if (select count(*) from public.service_enquiries)<>1 then raise exception 'Service tenant isolation failed'; end if;
  update public.service_enquiries set status='in_progress' where id='40000000-0000-4000-8000-000000000001';
  if not found then raise exception 'Permitted status update failed'; end if;
@@ -111,7 +111,7 @@ do $begin
  exception when raise_exception then
   if sqlerrm<>'Only the status of an assigned enquiry can be changed' then raise; end if;
  end;
-end$;
+end$$;
 reset role;
 rollback;
 \echo Owner authorization regression checks passed.
