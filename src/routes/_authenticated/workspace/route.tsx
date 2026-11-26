@@ -33,15 +33,17 @@ function WorkspaceLayout() {
   const [selectedOrg, setSelectedOrg] = useState("");
 
   useEffect(() => {
-    const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT" || event === "SIGNED_IN") {
-        void queryClient.cancelQueries();
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
         queryClient.clear();
-        if (event === "SIGNED_OUT") void navigate({ to: "/auth", replace: true });
+        void navigate({ to: "/auth", replace: true });
+      } else if (event === "SIGNED_IN" && data?.workspace && session?.user.id !== data.workspace.userId) {
+        queryClient.clear();
+        window.location.reload();
       }
     });
     return () => subscription.subscription.unsubscribe();
-  }, [queryClient, navigate]);
+  }, [queryClient, navigate, data?.workspace?.userId]);
 
   async function signOut() {
     await queryClient.cancelQueries();
