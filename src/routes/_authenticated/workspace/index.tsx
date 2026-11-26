@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { DecisionBadge, EmptyState, PageHeader, Panel } from "@/components/workspace/parts";
+import { TenderSources } from "@/components/workspace/TenderSources";
 import { Button } from "@/components/ui/button";
 import { computeMetrics, formatDeadline, formatValue } from "@/lib/tenders";
 import { tendersQuery, useWorkspace } from "@/lib/workspace";
@@ -49,6 +50,7 @@ function Dashboard() {
           </Button>
         }
       />
+      <TenderSources />
       {m.total === 0 ? (
         <EmptyState
           title="No tenders recorded yet"
