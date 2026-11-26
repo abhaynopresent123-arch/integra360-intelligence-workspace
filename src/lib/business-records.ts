@@ -15,7 +15,7 @@ export function recordPayload(form:RecordForm,wing:Wing){
   if(category && !(WINGS[wing].categories as readonly string[]).includes(category)) throw new Error("Select a valid category.");
   const amount=form.amount.trim();
   const currency=form.currency.trim().toUpperCase();
-  if(amount && (!/^\d{1,16}(\.\d{1,2})?$/.test(amount)||!Number.isFinite(Number(amount)))) throw new Error("Enter a non-negative amount with up to two decimal places.");
+  if(amount && (!/^\d{1,13}(\.\d{1,2})?$/.test(amount)||!Number.isFinite(Number(amount)))) throw new Error("Enter a non-negative amount with up to two decimal places.");
   if(Boolean(amount)!==Boolean(currency)|| (currency&&!/^[A-Z]{3}$/.test(currency))) throw new Error("Amount and three-letter currency must be provided together.");
   if(!(RECORD_STATUSES as readonly string[]).includes(form.status)) throw new Error("Invalid record status.");
   if(form.reference.length>120||form.party.length>300||form.notes.length>10000) throw new Error("Record text exceeds the permitted length.");
