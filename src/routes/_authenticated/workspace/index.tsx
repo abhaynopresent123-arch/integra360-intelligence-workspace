@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { DecisionBadge, EmptyState, PageHeader, Panel } from "@/components/workspace/parts";
+import { LiveTenderFeed } from "@/components/workspace/LiveTenderFeed";
 import { TenderSources } from "@/components/workspace/TenderSources";
 import { Button } from "@/components/ui/button";
 import { computeMetrics, formatDeadline, formatValue } from "@/lib/tenders";
@@ -43,7 +44,7 @@ function Dashboard() {
     <>
       <PageHeader
         title="Tender Intelligence"
-        description={`Every figure below is calculated from the tenders ${ws.organizationName} has entered. There are no live feeds and no estimates.`}
+        description={`Every figure below is calculated from the tenders ${ws.organizationName} has entered. The separate procurement discovery feed is not included in these metrics.`}
         actions={
           <Button asChild>
             <Link to="/workspace/tenders">Manage tenders</Link>
@@ -51,6 +52,7 @@ function Dashboard() {
         }
       />
       <TenderSources />
+      <LiveTenderFeed />
       {m.total === 0 ? (
         <EmptyState
           title="No tenders recorded yet"
