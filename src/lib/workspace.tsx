@@ -10,6 +10,7 @@ export interface Workspace {
   organizationId: string;
   organizationName: string;
   role: Role;
+  isOwner?: boolean;
 }
 
 export interface Member {
@@ -26,32 +27,27 @@ export interface Member {
 export const workspaceQuery = queryOptions({
   queryKey: ["workspace"],
   staleTime: 5 * 60_000,
-  queryFn: async (): Promise<{ email: string; workspace: Workspace | null }> => {
+  queryFn: async (): Promise<{ email: string; workspace: Workspace | null; ownerOrganizations?: { id: string; name: string }[] }> => {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) throw new Error("You are not signed in");
-    // Creates the profile and accepts any pending invitation for this email.
+    // Creates the profile; never confers a role or grants access.
     const { error: bootstrapError } = await supabase.rpc("bootstrap_session");
     if (bootstrapError) throw bootstrapError;
-    const { data, error } = await supabase
-      .from("user_roles")
-      .select("role, organization_id, organizations(name)")
-      .eq("user_id", auth.user.id)
-      .order("created_at")
-      .limit(1);
-    if (error) throw error;
-    const row = data[0];
-    const email = auth.user.email ?? "";
-    if (!row) return { email, workspace: null };
-    return {
-      email,
-      workspace: {
-        userId: auth.user.id,
-        email,
-        organizationId: row.organization_id,
-        organizationName: row.organizations?.name ?? "Organisation",
-        role: row.role,
-      },
-    };
+    const { data: owner, error: ownerError } = await supabase.rpc("is_platform_owner");
+    if (ownerError) throw ownerError;
+    if (owner) {
+      const { data: orgs, error: orgError } = await supabase.from("organizations")
+        .select("id,name,kind,status").order("name");
+      if (orgError) throw orgError;
+      const active = orgs.filter((org) => org.status === "active");
+      const org = active.find((item) => item.kind === "owner");
+      if (!org) throw new Error("Owner workspace is not configured");
+      return { email: auth.user.email ?? "", ownerOrganizations: active.map(({id,name}) => ({id,name})),
+        workspace: {userId:auth.user.id,email:auth.user.email ?? "",organizationId:org.id,organizationName:org.name,role:"admin",isOwner:true} };
+    }
+    // Legacy screens are not yet permission-aware; keep them closed to partners until tested.
+    return { email: auth.user.email ?? "", workspace: null };
+
   },
 });
 
