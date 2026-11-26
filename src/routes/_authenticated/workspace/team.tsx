@@ -45,7 +45,7 @@ function OwnerAccess() {
     for(const response of [org,members,profiles,grants,projects,audit]) if(response.error) throw response.error;
     return {org:org.data!,members:members.data??[],profiles:profiles.data??[],grants:grants.data??[],projects:projects.data??[],audit:audit.data??[]};
   }});
-  async function act(run:()=>Promise<{error:{message:string}|null}>,success:string){
+  async function act(run:()=>PromiseLike<{error:{message:string}|null}>,success:string){
     if(busy) return;
     setBusy(true);setMessage("");
     try {
