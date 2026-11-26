@@ -87,7 +87,7 @@ function AuthPage() {
         <p className="eyebrow">Partner workspace</p>
         <h1 className="mt-2 font-display text-3xl">{mode === "signin" ? "Sign in" : "Reset your password"}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Access is by invitation only. There is no public registration.
+          Owner and partner access is by approval only. Individual registration and paid services are not yet open.
         </p>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <div>
