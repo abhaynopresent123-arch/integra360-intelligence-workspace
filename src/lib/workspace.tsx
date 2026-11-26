@@ -42,7 +42,7 @@ export const workspaceQuery = queryOptions({
       const active = orgs.filter((org) => org.status === "active");
       const org = active.find((item) => item.kind === "owner");
       if (!org) throw new Error("Owner workspace is not configured");
-      return { email: auth.user.email ?? "", ownerOrganizations: active.map(({id,name}) => ({id,name})),
+      return { email: auth.user.email ?? "", ownerOrganizations: orgs.map(({id,name}) => ({id,name})),
         workspace: {userId:auth.user.id,email:auth.user.email ?? "",organizationId:org.id,organizationName:org.name,role:"admin",isOwner:true} };
     }
     // Legacy screens are not yet permission-aware; keep them closed to partners until tested.
