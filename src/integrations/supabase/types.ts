@@ -14,6 +14,133 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_grants: {
+        Row: {
+          action: string
+          created_at: string
+          granted_by: string
+          id: string
+          organization_id: string
+          project_id: string | null
+          tool: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          granted_by: string
+          id?: string
+          organization_id: string
+          project_id?: string | null
+          tool: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          granted_by?: string
+          id?: string
+          organization_id?: string
+          project_id?: string | null
+          tool?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_grants_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "access_grants_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "access_grants_user_id_organization_id_fkey"
+            columns: ["user_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "user_roles"
+            referencedColumns: ["user_id", "organization_id"]
+          },
+        ]
+      }
+      ai_usage: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          feature: string
+          id: string
+          input_tokens: number | null
+          output_tokens: number | null
+          reserved_tokens: number
+          status: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          feature: string
+          id?: string
+          input_tokens?: number | null
+          output_tokens?: number | null
+          reserved_tokens: number
+          status?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          feature?: string
+          id?: string
+          input_tokens?: number | null
+          output_tokens?: number | null
+          reserved_tokens?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          at: string
+          detail: Json
+          entity: string
+          entity_id: string | null
+          id: number
+          organization_id: string | null
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          at?: string
+          detail?: Json
+          entity: string
+          entity_id?: string | null
+          id?: never
+          organization_id?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          at?: string
+          detail?: Json
+          entity?: string
+          entity_id?: string | null
+          id?: never
+          organization_id?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
       enquiries: {
         Row: {
           created_at: string
@@ -82,24 +209,159 @@ export type Database = {
           },
         ]
       }
+      org_records: {
+        Row: {
+          amount: number | null
+          category: string | null
+          created_at: string
+          created_by: string
+          currency: string | null
+          id: string
+          notes: string | null
+          organization_id: string
+          party: string | null
+          project_id: string | null
+          record_date: string | null
+          reference: string | null
+          status: string
+          title: string
+          updated_at: string
+          wing: string
+        }
+        Insert: {
+          amount?: number | null
+          category?: string | null
+          created_at?: string
+          created_by: string
+          currency?: string | null
+          id?: string
+          notes?: string | null
+          organization_id: string
+          party?: string | null
+          project_id?: string | null
+          record_date?: string | null
+          reference?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          wing: string
+        }
+        Update: {
+          amount?: number | null
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          currency?: string | null
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          party?: string | null
+          project_id?: string | null
+          record_date?: string | null
+          reference?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          wing?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_records_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "org_records_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           created_at: string
+          created_by: string | null
           id: string
+          kind: string
           name: string
           slug: string
+          status: string
         }
         Insert: {
           created_at?: string
+          created_by?: string | null
           id?: string
+          kind?: string
           name: string
           slug: string
+          status?: string
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           id?: string
+          kind?: string
           name?: string
           slug?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      platform_owner: {
+        Row: {
+          bound_at: string | null
+          email: string
+          id: boolean
+          provisioned_at: string
+          user_id: string | null
+        }
+        Insert: {
+          bound_at?: string | null
+          email: string
+          id?: boolean
+          provisioned_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          bound_at?: string | null
+          email?: string
+          id?: boolean
+          provisioned_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      platform_settings: {
+        Row: {
+          ai_daily_requests_per_user: number
+          ai_enabled: boolean
+          ai_max_output_tokens: number
+          ai_monthly_token_cap: number
+          ai_requests_per_minute: number
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          ai_daily_requests_per_user?: number
+          ai_enabled?: boolean
+          ai_max_output_tokens?: number
+          ai_monthly_token_cap?: number
+          ai_requests_per_minute?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          ai_daily_requests_per_user?: number
+          ai_enabled?: boolean
+          ai_max_output_tokens?: number
+          ai_monthly_token_cap?: number
+          ai_requests_per_minute?: number
+          id?: boolean
+          updated_at?: string
         }
         Relationships: []
       }
@@ -121,6 +383,124 @@ export type Database = {
           display_name?: string
           email?: string
           id?: string
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          organization_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+          organization_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          organization_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_enquiries: {
+        Row: {
+          assigned_at: string | null
+          assigned_by: string | null
+          assigned_org_id: string | null
+          created_at: string
+          details: string
+          email: string | null
+          id: string
+          location: string
+          name: string
+          owner_notes: string | null
+          phone: string
+          service_type: string
+          start_date: string | null
+          status: string
+          workers_needed: number | null
+        }
+        Insert: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_org_id?: string | null
+          created_at?: string
+          details: string
+          email?: string | null
+          id?: string
+          location: string
+          name: string
+          owner_notes?: string | null
+          phone: string
+          service_type: string
+          start_date?: string | null
+          status?: string
+          workers_needed?: number | null
+        }
+        Update: {
+          assigned_at?: string | null
+          assigned_by?: string | null
+          assigned_org_id?: string | null
+          created_at?: string
+          details?: string
+          email?: string | null
+          id?: string
+          location?: string
+          name?: string
+          owner_notes?: string | null
+          phone?: string
+          service_type?: string
+          start_date?: string | null
+          status?: string
+          workers_needed?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_enquiries_assigned_org_id_fkey"
+            columns: ["assigned_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      session_revocations: {
+        Row: {
+          reason: string | null
+          revoked_at: string
+          revoked_by: string | null
+          user_id: string
+        }
+        Insert: {
+          reason?: string | null
+          revoked_at?: string
+          revoked_by?: string | null
+          user_id: string
+        }
+        Update: {
+          reason?: string | null
+          revoked_at?: string
+          revoked_by?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -207,6 +587,7 @@ export type Database = {
           id: string
           organization_id: string
           role: Database["public"]["Enums"]["app_role"]
+          status: string
           user_id: string
         }
         Insert: {
@@ -214,6 +595,7 @@ export type Database = {
           id?: string
           organization_id: string
           role: Database["public"]["Enums"]["app_role"]
+          status?: string
           user_id: string
         }
         Update: {
@@ -221,6 +603,7 @@ export type Database = {
           id?: string
           organization_id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          status?: string
           user_id?: string
         }
         Relationships: [
@@ -238,17 +621,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      bootstrap_session: { Args: never; Returns: undefined }
-      current_user_has_role: {
+      ai_complete: {
         Args: {
+          _id: string
+          _input_tokens: number
+          _ok: boolean
+          _output_tokens: number
+        }
+        Returns: undefined
+      }
+      ai_reserve: { Args: { _feature: string }; Returns: string }
+      bootstrap_session: { Args: never; Returns: undefined }
+      current_user_is_member: { Args: { _org_id: string }; Returns: boolean }
+      current_user_shares_org: { Args: { _other: string }; Returns: boolean }
+      has_access: {
+        Args: {
+          _action: string
           _org_id: string
-          _roles: Database["public"]["Enums"]["app_role"][]
+          _project_id?: string
+          _tool: string
         }
         Returns: boolean
       }
-      current_user_is_admin: { Args: never; Returns: boolean }
-      current_user_is_member: { Args: { _org_id: string }; Returns: boolean }
-      current_user_shares_org: { Args: { _other: string }; Returns: boolean }
+      is_platform_owner: { Args: never; Returns: boolean }
+      revoke_user_sessions: {
+        Args: { _reason?: string; _user_id: string }
+        Returns: undefined
+      }
+      session_is_live: { Args: never; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "partner" | "staff"

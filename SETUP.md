@@ -1,3 +1,5 @@
+> **Out of date since 26 Nov 2026.** The first-sign-in admin rule described below has been removed from the database. Access now needs an explicitly provisioned owner, which is not set up yet, and the workspace screens are still being moved to the new permission rules. See `roadmap.md` for the exact state.
+
 # Integra360 Consulting & Intelligence: setup and testing notes (v1)
 
 ## What is in v1

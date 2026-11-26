@@ -33,8 +33,8 @@ use the editor.
 
 - Business data is read and written through the signed-in user's own database permissions (browser client or `requireSupabaseAuth` context). Why: row-level security is the only access control; the admin client would bypass it.
 - The admin client is used only inside server-function handlers, after a database role check on the caller. Why: it bypasses row-level security.
-- Access rules are organisation-scoped via `user_roles(user_id, organization_id, role)` and the `current_user_*` database functions; new business tables carry `organization_id` and policies built on those functions. Why: one consistent tenancy model.
-- Membership is granted only by `bootstrap_session()` (first-admin claim, then invitations). Why: keeps the workspace invite-only with no client-side inserts into `user_roles`.
+- Access is deny-by-default: policies on business tables call `has_access(organization_id, tool, action, project_id)` backed by `access_grants`; membership roles are labels only. New business tables carry `organization_id` and use `has_access`. Why: one consistent, owner-controlled tenancy and permission model.
+- The single platform owner lives in `platform_owner` (written only by a database administrator, immutable once bound); only the owner writes `user_roles` and `access_grants`, and `bootstrap_session()` grants nothing. Why: no first-user or self-service path to privilege.
 - Pure tender rules (permissions, metrics, filters, time zones, CSV) live in `src/lib/tenders.ts` with tests in `src/lib/tenders.test.ts`; UI permission helpers must mirror database policies. Why: testable without a backend.
 - Fictional example records live only in `src/lib/example-tenders.ts` and are never written to or merged with database data. Why: examples must stay separate from real data.
 - AI calls go only through server functions in `src/lib/ai.functions.ts`. Why: keys stay on the server and access checks sit in front of every call.

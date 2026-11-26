@@ -15,6 +15,13 @@
       "when": 1795610893797,
       "tag": "0001_tender_import_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795676378152,
+      "tag": "0002_secure_beta_owner_access_control",
+      "breakpoints": true
     }
   ]
 }

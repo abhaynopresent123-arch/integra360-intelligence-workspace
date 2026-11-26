@@ -11,45 +11,15 @@ const InviteInput = z.object({
 });
 
 /**
- * Invites a person to an organisation. Runs on the server only:
- * 1. the caller must be signed in (requireSupabaseAuth),
- * 2. the database confirms the caller is an admin of that organisation,
- * 3. the invitation is recorded under the caller's own permissions,
- * 4. only then is the privileged "send invitation email" call made.
+ * Adding people is owner-only. The database confirms the caller is the provisioned owner.
+ * The old invitation flow was retired with the secure-beta access rules (invitations no
+ * longer grant access), so this refuses until the owner console replaces it. Fails closed.
  */
 export const inviteMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => InviteInput.parse(input))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-
-    const { data: isAdmin, error: roleError } = await supabase.rpc("current_user_has_role", {
-      _org_id: data.organizationId,
-      _roles: ["admin"],
-    });
-    if (roleError || !isAdmin) throw new Error("Only an admin can invite people.");
-
-    await supabase
-      .from("org_invitations")
-      .delete()
-      .eq("organization_id", data.organizationId)
-      .eq("email", data.email);
-    const { error: insertError } = await supabase.from("org_invitations").insert({
-      organization_id: data.organizationId,
-      email: data.email,
-      role: data.role,
-      invited_by: userId,
-    });
-    if (insertError) throw new Error("The invitation could not be saved.");
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
-      redirectTo: `${new URL(data.origin).origin}/reset-password`,
-    });
-
-    if (!inviteError) return { status: "email_sent" as const };
-    const alreadyHasAccount =
-      inviteError.code === "email_exists" || /already/i.test(inviteError.message);
-    // An existing account is added to the organisation the next time that person signs in.
-    return { status: alreadyHasAccount ? ("existing_account" as const) : ("email_failed" as const) };
+  .handler(async ({ context }): Promise<{ status: "email_sent" | "existing_account" | "email_failed" }> => {
+    const { data: isOwner, error } = await context.supabase.rpc("is_platform_owner");
+    if (error || !isOwner) throw new Error("Only the owner can add people.");
+    throw new Error("Adding people is paused until the owner access screen is finished.");
   });
