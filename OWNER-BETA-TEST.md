@@ -1,6 +1,6 @@
 # Owner beta acceptance checklist
 
-Owner identity was provisioned and independently verified in the live database on 26 November 2026. The code in this branch is an untested review candidate; do not publish or enable signup. Do not run destructive tests against the sole real owner identity.
+Owner identity was provisioned and independently verified in the live database on 26 November 2026. CI run 45863960197 passed type checking, unit tests, production build and disposable database authorization tests at commit 0c8dc20. The newer ERP revision requires fresh CI and live browser acceptance; do not publish or enable signup. Do not run destructive tests against the sole real owner identity.
 
 ## Before merge
 - Run npm ci or bun install --frozen-lockfile with the existing lockfile, TypeScript no-emit, npm test and npm run build; record outcomes.
@@ -12,4 +12,7 @@ Owner identity was provisioned and independently verified in the live database o
 Owner can select an organization, use legacy tender workspace as owner, create partner companies and projects, add previously authenticated/profiled users, suspend/restore, grant/revoke supported actions, request session revocation, and see recent audit events. Partner workspace remains intentionally closed until the old role-based UI is replaced and authorization tests pass. No AI, payment, or registration activation. Owner authority is always determined by the database RPC and RLS, not the legacy UI role label. Existing user invitations remain disabled. No public deploy or ad spend.
 
 ## Pending
-Permission-aware partner screens, real AI provider with quotas, HR/legal/finance/civil records UI, service requests, secure onboarding, payments, social channels and content. Advertising ceiling INR 2,000/month, separate from INR 10,000 technology budget. No purchases authorized by this branch.
+Permission-aware partner screens, real AI provider with quotas, specialized payroll/accounting/calculation workflows, service requests, secure onboarding, payments, social channels and content. Advertising ceiling INR 2,000/month, separate from INR 10,000 technology budget. No purchases authorized by this branch.
+
+## Four-wing ERP beta
+Owner-only business registers now use org_records for engineering, HR, legal and finance. Test create/edit/delete, project assignment, input validation, search/status filter and org switching. Records are manual registers, not statutory payroll, bookkeeping ledgers or AI. Up to 500 recent records per wing are shown. New regression SQL covers project and wing scoping; real partner browser access is still disabled. Re-run CI for the latest revision before merge.
