@@ -155,6 +155,37 @@ do $$declare request_id uuid; begin
   if sqlerrm<>'monthly_cap_reached' then raise; end if;
  end;
 end$$;
+-- Commercial beta: draft prices are owner-only and no API role can create payments.
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+do $$begin
+ if (select count(*) from public.service_catalogue)<>9 then raise exception 'Owner catalogue missing'; end if;
+ if exists(select 1 from public.service_catalogue where price_minor is not null) then raise exception 'Unapproved default price'; end if;
+ update public.service_catalogue set price_minor=12345 where code='hr_pdf';
+ if not found then raise exception 'Owner price edit failed'; end if;
+ if (public.individual_verification()->>'email_verified')::boolean is not true then raise exception 'Email verification not recognized'; end if;
+ if (public.individual_verification()->>'phone_verified')::boolean is not false then raise exception 'Unverified phone accepted'; end if;
+end$$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin
+ if exists(select 1 from public.service_catalogue) then raise exception 'Draft prices leaked'; end if;
+ update public.service_catalogue set price_minor=1 where code='hr_pdf';
+ if found then raise exception 'Partner price edit allowed'; end if;
+ begin
+  insert into public.commercial_orders(user_id,service_code,amount_minor,currency) values(auth.uid(),'hr_pdf',100,'INR');
+  raise exception 'Client order creation permitted';
+ exception when insufficient_privilege then null; end;
+end$$;
+reset role;
+set local role service_role;
+do $$begin
+ if exists(select 1 from public.commercial_settings where registration_enabled or checkout_enabled) then raise exception 'Commercial switches open'; end if;
+ begin
+  insert into public.commercial_orders(user_id,service_code,amount_minor,currency) values('10000000-0000-4000-8000-000000000002','hr_pdf',100,'INR');
+  raise exception 'Premature service order creation permitted';
+ exception when insufficient_privilege then null; end;
+end$$;
 reset role;
 rollback;
 \echo Owner authorization regression checks passed.
