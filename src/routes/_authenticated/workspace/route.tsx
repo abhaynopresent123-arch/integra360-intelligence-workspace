@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { ClipboardList, FlaskConical, Inbox, LayoutDashboard, Layers, LogOut, Users } from "lucide-react";
 
+import { PartnerWorkspace } from "@/components/workspace/PartnerWorkspace";
 import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +31,17 @@ function WorkspaceLayout() {
   const navigate = useNavigate();
   const { data, isLoading, error, refetch } = useQuery(workspaceQuery);
   const [selectedOrg, setSelectedOrg] = useState("");
+
+  useEffect(() => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT" || event === "SIGNED_IN") {
+        void queryClient.cancelQueries();
+        queryClient.clear();
+        if (event === "SIGNED_OUT") void navigate({ to: "/auth", replace: true });
+      }
+    });
+    return () => subscription.subscription.unsubscribe();
+  }, [queryClient, navigate]);
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -68,7 +80,7 @@ function WorkspaceLayout() {
           <h1 className="font-display text-3xl">No organisation access yet</h1>
           <p className="mt-3 text-muted-foreground">
             You are signed in as {data.email}, but this account has not been added to an organisation.
-            Partner access is paused until the permission-aware workspace has been tested.
+            An active company membership is required. Contact the owner.
           </p>
         </div>
         <Button variant="outline" onClick={() => void signOut()}>
@@ -80,7 +92,7 @@ function WorkspaceLayout() {
 
   const choice = data.ownerOrganizations?.find((o) => o.id === selectedOrg);
   const ws = choice ? {...data.workspace, organizationId:choice.id, organizationName:choice.name} : data.workspace;
-  const items = NAV.filter((n) => !n.adminOnly || canManageTeam(ws.role));
+  const items = ws.isOwner ? NAV.filter((n) => !n.adminOnly || canManageTeam(ws.role)) : [];
 
   return (
     <WorkspaceProvider value={ws}>
@@ -100,7 +112,7 @@ function WorkspaceLayout() {
             <p className="text-xs text-muted-foreground">
               {ws.isOwner ? "Founder / Owner" : ROLE_LABEL[ws.role]} · {ws.email}
             </p>
-            {ws.isOwner && <label className="mt-3 block text-xs">Switch workspace<select className="mt-1 w-full rounded border border-border bg-background p-2 text-sm" value={ws.organizationId} onChange={e => setSelectedOrg(e.target.value)}>{data.ownerOrganizations?.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>}
+            {(data.ownerOrganizations?.length ?? 0)>0 && <label className="mt-3 block text-xs">Switch workspace<select className="mt-1 w-full rounded border border-border bg-background p-2 text-sm" value={ws.organizationId} onChange={e => setSelectedOrg(e.target.value)}>{data.ownerOrganizations?.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>}
           </div>
           <nav aria-label="Workspace" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible">
             {items.map((item) => (
@@ -123,7 +135,7 @@ function WorkspaceLayout() {
           </div>
         </aside>
         <main className="min-w-0 px-5 py-8 lg:px-10 lg:py-10">
-          <Outlet key={ws.organizationId} />
+          {ws.isOwner ? <Outlet key={ws.userId+":"+ws.organizationId} /> : <PartnerWorkspace key={ws.userId+":"+ws.organizationId} />}
         </main>
       </div>
     </WorkspaceProvider>
