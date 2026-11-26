@@ -69,6 +69,24 @@ export type Database = {
           },
         ]
       }
+      commercial_settings: {
+        Row: { id: boolean; registration_enabled: boolean; checkout_enabled: boolean }
+        Insert: { id?: boolean; registration_enabled?: boolean; checkout_enabled?: boolean }
+        Update: { id?: boolean; registration_enabled?: boolean; checkout_enabled?: boolean }
+        Relationships: []
+      }
+      service_catalogue: {
+        Row: { code: string; label: string; price_minor: number | null; currency: string; updated_at: string }
+        Insert: { code: string; label: string; price_minor?: number | null; currency?: string; updated_at?: string }
+        Update: { code?: string; label?: string; price_minor?: number | null; currency?: string; updated_at?: string }
+        Relationships: []
+      }
+      commercial_orders: {
+        Row: { id: string; user_id: string; service_code: string; amount_minor: number; currency: string; status: string; provider: string | null; provider_order_id: string | null; provider_payment_id: string | null; created_at: string; paid_at: string | null }
+        Insert: { id?: string; user_id: string; service_code: string; amount_minor: number; currency: string; status?: string; provider?: string | null; provider_order_id?: string | null; provider_payment_id?: string | null; created_at?: string; paid_at?: string | null }
+        Update: { id?: string; user_id?: string; service_code?: string; amount_minor?: number; currency?: string; status?: string; provider?: string | null; provider_order_id?: string | null; provider_payment_id?: string | null; created_at?: string; paid_at?: string | null }
+        Relationships: [{ foreignKeyName: "commercial_orders_service_code_fkey"; columns: ["service_code"]; isOneToOne: false; referencedRelation: "service_catalogue"; referencedColumns: ["code"] }]
+      }
       ai_usage: {
         Row: {
           completed_at: string | null
@@ -632,6 +650,7 @@ export type Database = {
       }
       ai_reserve_server: { Args: { _user_id: string; _feature: string }; Returns: string }
       ai_complete_server: { Args: { _id: string; _user_id: string; _ok: boolean; _input_tokens: number; _output_tokens: number }; Returns: undefined }
+      individual_verification: { Args: never; Returns: Json }
       ai_reserve: { Args: { _feature: string }; Returns: string }
       bootstrap_session: { Args: never; Returns: undefined }
       current_user_is_member: { Args: { _org_id: string }; Returns: boolean }
