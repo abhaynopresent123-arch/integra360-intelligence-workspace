@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { PageHero, SiteLayout } from "@/components/site/SiteLayout";
+import { ServiceRequest } from "@/components/site/ServiceRequest";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -97,7 +98,7 @@ function Contact() {
       <PageHero
         eyebrow="Enquire"
         title="Tell us what you are working on"
-        intro="Use the form below. Your message is stored privately and is only visible to the Integra360 administrators."
+        intro="Use the form below. Your message is stored privately and is only visible to the Integra360 owner. For physical services, use the separate request form below."
       />
       <section className="mx-auto max-w-2xl px-5 py-16">
         {sent ? (
@@ -152,6 +153,7 @@ function Contact() {
           </form>
         )}
       </section>
+      <ServiceRequest />
     </SiteLayout>
   );
 }
