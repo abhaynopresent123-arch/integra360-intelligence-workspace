@@ -54,6 +54,28 @@ update public.user_roles set status='active' where user_id='10000000-0000-4000-8
 delete from public.access_grants where user_id='10000000-0000-4000-8000-000000000002';
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 do $$begin if exists(select 1 from public.tenders) then raise exception 'Revocation failed'; end if; end$$;
+-- Verify scoped business records, independently from tender access.
+reset role;
+insert into public.projects(id,organization_id,name,created_by) values
+('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Project 1','10000000-0000-4000-8000-000000000001'),
+('30000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','Project 2','10000000-0000-4000-8000-000000000001');
+insert into public.org_records(organization_id,wing,project_id,title,created_by) values
+('20000000-0000-4000-8000-000000000001','hr','30000000-0000-4000-8000-000000000001','HR A1','10000000-0000-4000-8000-000000000001'),
+('20000000-0000-4000-8000-000000000001','hr','30000000-0000-4000-8000-000000000002','HR A2','10000000-0000-4000-8000-000000000001'),
+('20000000-0000-4000-8000-000000000001','finance','30000000-0000-4000-8000-000000000001','Finance A1','10000000-0000-4000-8000-000000000001'),
+('20000000-0000-4000-8000-000000000002','hr',null,'HR B','10000000-0000-4000-8000-000000000001');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+insert into public.access_grants(organization_id,user_id,tool,action,project_id,granted_by) values
+('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','hr_records','view','30000000-0000-4000-8000-000000000001',auth.uid());
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $begin
+ if (select count(*) from public.org_records)<>1 or not exists(select 1 from public.org_records where title='HR A1') then raise exception 'Project or wing isolation failed'; end if;
+ update public.org_records set title='Unauthorized edit' where title='HR A1';
+ if found then raise exception 'View grant permitted update'; end if;
+ delete from public.org_records where title='HR A1';
+ if found then raise exception 'View grant permitted deletion'; end if;
+end$;
 reset role;
 rollback;
 \echo Owner authorization regression checks passed.
