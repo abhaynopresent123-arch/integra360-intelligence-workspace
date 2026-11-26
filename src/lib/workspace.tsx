@@ -26,10 +26,14 @@ export interface Member {
  */
 export const workspaceQuery = queryOptions({
   queryKey: ["workspace"],
-  staleTime: 5 * 60_000,
+  staleTime: 0,
+  refetchInterval: 15000,
+  refetchOnWindowFocus: true,
   queryFn: async (): Promise<{ email: string; workspace: Workspace | null; ownerOrganizations?: { id: string; name: string }[] }> => {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) throw new Error("You are not signed in");
+    const live = await supabase.rpc("session_is_live");
+    if (live.error || !live.data) throw new Error("Session is no longer authorized");
     // Creates the profile; never confers a role or grants access.
     const { error: bootstrapError } = await supabase.rpc("bootstrap_session");
     if (bootstrapError) throw bootstrapError;
@@ -45,8 +49,14 @@ export const workspaceQuery = queryOptions({
       return { email: auth.user.email ?? "", ownerOrganizations: orgs.map(({id,name}) => ({id,name})),
         workspace: {userId:auth.user.id,email:auth.user.email ?? "",organizationId:org.id,organizationName:org.name,role:"admin",isOwner:true} };
     }
-    // Legacy screens are not yet permission-aware; keep them closed to partners until tested.
-    return { email: auth.user.email ?? "", workspace: null };
+    const memberships=await supabase.from("user_roles").select("organization_id,role,status").eq("user_id",auth.user.id).eq("status","active");
+    if(memberships.error)throw memberships.error;
+    const orgs=await supabase.from("organizations").select("id,name,kind,status").eq("status","active").eq("kind","partner").order("name");
+    if(orgs.error)throw orgs.error;
+    const allowed=(orgs.data??[]).filter(o=>memberships.data?.some(m=>m.organization_id===o.id));
+    const first=allowed[0];
+    if(!first)return {email:auth.user.email??"",workspace:null};
+    return {email:auth.user.email??"",ownerOrganizations:allowed.map(({id,name})=>({id,name})),workspace:{userId:auth.user.id,email:auth.user.email??"",organizationId:first.id,organizationName:first.name,role:"partner",isOwner:false}};
 
   },
 });
