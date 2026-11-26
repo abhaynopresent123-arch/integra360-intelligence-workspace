@@ -76,9 +76,9 @@ export type Database = {
         Relationships: []
       }
       service_catalogue: {
-        Row: { code: string; label: string; price_minor: number | null; currency: string; updated_at: string }
-        Insert: { code: string; label: string; price_minor?: number | null; currency?: string; updated_at?: string }
-        Update: { code?: string; label?: string; price_minor?: number | null; currency?: string; updated_at?: string }
+        Row: { code: string; label: string; cost_minor: number | null; price_minor: number | null; currency: string; updated_at: string }
+        Insert: { code: string; label: string; cost_minor?: number | null; price_minor?: number | null; currency?: string; updated_at?: string }
+        Update: { code?: string; label?: string; cost_minor?: number | null; price_minor?: number | null; currency?: string; updated_at?: string }
         Relationships: []
       }
       commercial_orders: {
