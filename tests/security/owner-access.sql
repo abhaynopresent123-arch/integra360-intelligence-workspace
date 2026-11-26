@@ -162,7 +162,8 @@ select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001'
 do $$begin
  if (select count(*) from public.service_catalogue)<>9 then raise exception 'Owner catalogue missing'; end if;
  if exists(select 1 from public.service_catalogue where price_minor is not null) then raise exception 'Unapproved default price'; end if;
- update public.service_catalogue set price_minor=12345 where code='hr_pdf';
+ update public.service_catalogue set cost_minor=12345 where code='hr_pdf';
+ if (select price_minor from public.service_catalogue where code='hr_pdf')<>13580 then raise exception 'Cost plus calculation failed'; end if;
  if not found then raise exception 'Owner price edit failed'; end if;
  if (public.individual_verification()->>'email_verified')::boolean is not true then raise exception 'Email verification not recognized'; end if;
  if (public.individual_verification()->>'phone_verified')::boolean is not false then raise exception 'Unverified phone accepted'; end if;
@@ -170,7 +171,7 @@ end$$;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 do $$begin
  if exists(select 1 from public.service_catalogue) then raise exception 'Draft prices leaked'; end if;
- update public.service_catalogue set price_minor=1 where code='hr_pdf';
+ update public.service_catalogue set cost_minor=1 where code='hr_pdf';
  if found then raise exception 'Partner price edit allowed'; end if;
  begin
   insert into public.commercial_orders(user_id,service_code,amount_minor,currency) values(auth.uid(),'hr_pdf',100,'INR');
