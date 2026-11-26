@@ -1,6 +1,7 @@
 import { useQuery,useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState,type FormEvent } from "react";
+import { DocumentStudio } from "@/components/workspace/DocumentStudio";
 import { BusinessAI } from "@/components/workspace/BusinessAI";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -72,6 +73,7 @@ function BusinessERP(){
   return <div className="space-y-5">
     <header><p className="eyebrow">Founder workspace · ERP beta</p><h1 className="font-display text-3xl">Business management</h1><p className="text-muted-foreground">{ws.organizationName} · Private operational registers. These are manual records, not automated payroll, legal advice, accounting ledgers or live AI.</p></header>
     <BusinessAI />
+    <DocumentStudio />
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{(Object.keys(WINGS) as Wing[]).map(w=><Button key={w} variant={wing===w?"default":"outline"} disabled={busy} onClick={()=>{setWing(w);reset();setFilter("");setSearch("");setMessage("");}}>{WINGS[w].label}</Button>)}</div>
     <div className="grid grid-cols-3 gap-2">{RECORD_STATUSES.map(s=><div key={s} className="rounded-lg border border-border p-3"><p className="text-xs">{s.replace("_"," ")}</p><p className="text-xl font-semibold">{rows.filter(r=>r.status===s).length}</p></div>)}</div>
     <p className="text-xs text-muted-foreground">Counts cover the latest {rows.length} records (up to 500). No cross-currency totals.</p>
