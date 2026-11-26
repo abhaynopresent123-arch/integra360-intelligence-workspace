@@ -40,3 +40,4 @@ use the editor.
 - AI calls go only through server functions in `src/lib/ai.functions.ts`. Why: keys stay on the server and access checks sit in front of every call.
 - Workspace pages live under `src/routes/_authenticated/workspace/`; public pages are top-level routes wrapped in `SiteLayout`. Why: one gate for all private pages.
 - Styling uses tokens and utilities from `src/styles.css` (`field`, `eyebrow`, `bg-blueprint`); no hardcoded colours in components. Why: single dark brand theme.
+- Tender CSV import rules (parsing, column mapping, row validation, match-and-update) live in `src/lib/tender-import.ts` with tests beside it; saving goes through the signed-in browser client and uses `(organization_id, import_id, import_row)` to make retries idempotent. Why: testable without a backend, and a retried upload can never create the same tender twice.

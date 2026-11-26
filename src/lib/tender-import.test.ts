@@ -6,7 +6,7 @@ import { CSV_HEADERS, tendersToCsv, type Tender } from "./tenders";
 const CTX: ImportContext = {
   defaultTimeZone: "Asia/Kolkata",
   members: [{ userId: "u1", name: "Asha Rao", email: "asha@example.com" }],
-  existing: [{ title: "Old bridge", reference_no: "REF-1", deadline_at: null }],
+  existing: [{ id: "old", title: "Old bridge", reference_no: "REF-1", deadline_at: null }],
 };
 
 function preview(csv: string, ctx = CTX) {
@@ -93,11 +93,18 @@ describe("row validation", () => {
     ]);
   });
 
-  it("skips rows that match an existing tender or repeat an earlier row", () => {
-    const p = preview("Title,Reference\nAnything,ref-1\nFresh,REF-9\nFresh again,REF-9\nNo ref,\nNo ref,\n");
-    expect(p.rows.map((r) => r.status)).toEqual(["duplicate", "ready", "duplicate", "ready", "duplicate"]);
-    expect([p.ready, p.duplicates]).toEqual([2, 3]);
+  it("updates the existing tender when the reference number matches and skips repeats within the file", () => {
+    const p = preview("Title,Reference\nAnything,ref-1\nFresh,REF-9\nFresh again,REF-9\nNo ref,\nNo ref,\nAgain,REF-1\n");
+    expect(p.rows.map((r) => r.status)).toEqual(["update", "ready", "duplicate", "ready", "duplicate", "duplicate"]);
+    expect([p.ready, p.updates, p.duplicates]).toEqual([2, 1, 3]);
+    expect(p.rows[0]?.existingId).toBe("old");
+    expect(p.rows[0]?.tender).toBeNull();
     expect(p.rows.filter((r) => r.tender)).toHaveLength(2);
+  });
+
+  it("overwrites only the details the row fills in; blank cells keep what is saved", () => {
+    const p = preview("Title,Reference,Buyer,Decision,Estimated value,Notes\nBridge repair,REF-1,,Bid,750000,\n");
+    expect(p.rows[0]?.patch).toEqual({ title: "Bridge repair", reference_no: "REF-1", decision: "bid", estimated_value: 750_000 });
   });
 
   it("re-imports the app's own export without changes", () => {

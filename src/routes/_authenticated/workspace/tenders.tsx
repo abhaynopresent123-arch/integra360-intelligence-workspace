@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { DecisionBadge, EmptyState, PageHeader } from "@/components/workspace/parts";
 import { TenderForm, type TenderPayload } from "@/components/workspace/TenderForm";
+import { TenderImport } from "@/components/workspace/TenderImport";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,6 +52,7 @@ function TendersPage() {
   const [filters, setFilters] = useState<TenderFilters>(EMPTY_FILTERS);
   const [editing, setEditing] = useState<Tender | "new" | null>(null);
   const [deleting, setDeleting] = useState<Tender | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const all = useMemo(() => tenders.data ?? [], [tenders.data]);
   const memberList = members.data ?? [];
@@ -112,11 +114,14 @@ function TendersPage() {
     <>
       <PageHeader
         title="Tenders"
-        description="Tenders entered by your team. Nothing here is imported automatically."
+        description="Tenders entered or uploaded by your team. Nothing here is imported automatically."
         actions={
           <>
             <Button variant="outline" onClick={exportCsv} disabled={visible.length === 0}>
               <Download /> Export CSV
+            </Button>
+            <Button variant="outline" onClick={() => setImporting(true)} disabled={tenders.isLoading || !!tenders.error}>
+              <Upload /> Import CSV
             </Button>
             <Button onClick={() => setEditing("new")}>
               <Plus /> Add tender
@@ -286,6 +291,17 @@ function TendersPage() {
           saving={save.isPending}
           onClose={() => setEditing(null)}
           onSave={(payload) => save.mutate(payload)}
+        />
+      )}
+
+      {importing && (
+        <TenderImport
+          organizationId={ws.organizationId}
+          userId={ws.userId}
+          tenders={all}
+          members={memberList}
+          onClose={() => setImporting(false)}
+          onSaved={() => void refresh()}
         />
       )}
 

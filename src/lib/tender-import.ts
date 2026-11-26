@@ -77,10 +77,14 @@ export interface ImportContext {
   /** Used for rows that have a deadline but no time zone of their own. */
   defaultTimeZone: string;
   members: { userId: string; name: string; email: string }[];
-  existing: { title: string; reference_no: string | null; deadline_at: string | null }[];
+  existing: { id: string; title: string; reference_no: string | null; deadline_at: string | null }[];
 }
 
-export type RowStatus = "ready" | "duplicate" | "invalid";
+/** ready = new tender, update = overwrites a matching existing tender, duplicate = repeats an earlier row. */
+export type RowStatus = "ready" | "update" | "duplicate" | "invalid";
+
+/** Columns of an existing tender that an uploaded row overwrites. */
+export type TenderPatch = Partial<Omit<ImportedTender, "import_row">>;
 
 export interface PreviewRow {
   /** Row number as shown in a spreadsheet (headings are row 1). */
@@ -90,13 +94,18 @@ export interface PreviewRow {
   status: RowStatus;
   /** Problems for invalid rows, or the reason a duplicate is skipped. */
   messages: string[];
+  /** Set for ready rows: the tender to add. */
   tender: ImportedTender | null;
+  /** Set for update rows: the existing tender and the details to overwrite. */
+  existingId: string | null;
+  patch: TenderPatch | null;
 }
 
 export interface ImportPreview {
   rows: PreviewRow[];
   total: number;
   ready: number;
+  updates: number;
   duplicates: number;
   invalid: number;
 }
@@ -258,9 +267,35 @@ function readRow(v: Partial<Record<ImportField, string>>, ctx: ImportContext, re
 }
 
 /**
+ * What an uploaded row changes on an existing tender: only columns that are
+ * mapped and filled in. Blank cells never wipe saved details.
+ */
+export function buildPatch(tender: ImportedTender, values: Partial<Record<ImportField, string>>): TenderPatch {
+  const has = (field: ImportField) => !isBlank(values[field]);
+  const patch: TenderPatch = {};
+  if (has("title")) patch.title = tender.title;
+  if (has("reference_no")) patch.reference_no = tender.reference_no;
+  if (has("buyer")) patch.buyer = tender.buyer;
+  if (has("country")) patch.country = tender.country;
+  if (has("currency")) patch.currency = tender.currency;
+  if (has("estimated_value")) patch.estimated_value = tender.estimated_value;
+  if (has("deadline")) {
+    patch.deadline_at = tender.deadline_at;
+    patch.deadline_timezone = tender.deadline_timezone;
+  }
+  if (has("decision")) patch.decision = tender.decision;
+  if (has("owner")) patch.owner_id = tender.owner_id;
+  if (has("eligibility")) patch.eligibility = tender.eligibility;
+  if (has("source_url")) patch.source_url = tender.source_url;
+  if (has("notes")) patch.notes = tender.notes;
+  return patch;
+}
+
+/**
  * Checks every data row of `grid` (first row = headings) against the mapping.
- * Rows matching an existing tender, or an earlier row of the same file, are
- * marked duplicate and are not imported.
+ * A row matching an existing tender (same reference number, or same title and
+ * deadline when there is no reference) updates that tender. A row repeating an
+ * earlier row of the same file is marked duplicate and is not imported.
  */
 export function buildImportPreview(grid: string[][], mapping: ColumnMapping, ctx: ImportContext): ImportPreview {
   const [header, ...rows] = grid;
@@ -273,9 +308,13 @@ export function buildImportPreview(grid: string[][], mapping: ColumnMapping, ctx
     if (!Number.isInteger(index) || index < 0 || index >= header.length) throw new Error(`Choose a column for ${field}.`);
   }
 
-  const existing = new Set(ctx.existing.map(duplicateKey));
+  const existing = new Map<string, string>();
+  for (const t of ctx.existing) {
+    const key = duplicateKey(t);
+    if (!existing.has(key)) existing.set(key, t.id);
+  }
   const inFile = new Map<string, number>();
-  const preview: ImportPreview = { rows: [], total: 0, ready: 0, duplicates: 0, invalid: 0 };
+  const preview: ImportPreview = { rows: [], total: 0, ready: 0, updates: 0, duplicates: 0, invalid: 0 };
 
   rows.forEach((cells, index) => {
     if (cells.every(isBlank)) return;
@@ -286,6 +325,8 @@ export function buildImportPreview(grid: string[][], mapping: ColumnMapping, ctx
     let status: RowStatus = "ready";
     let messages: string[] = [];
     let tender: ImportedTender | null = null;
+    let existingId: string | null = null;
+    let patch: TenderPatch | null = null;
     if (cells.length !== header.length) {
       messages = [`Expected ${header.length} columns, found ${cells.length}.`];
     } else {
@@ -298,19 +339,23 @@ export function buildImportPreview(grid: string[][], mapping: ColumnMapping, ctx
     } else {
       const key = duplicateKey(tender);
       const earlier = inFile.get(key);
-      if (existing.has(key)) {
-        status = "duplicate";
-        messages = ["Already in your tenders."];
-      } else if (earlier !== undefined) {
+      if (earlier !== undefined) {
         status = "duplicate";
         messages = [`Repeats row ${earlier} of this file.`];
       } else {
         inFile.set(key, record);
+        existingId = existing.get(key) ?? null;
+        if (existingId) {
+          status = "update";
+          patch = buildPatch(tender, values);
+          messages = ["Matches a tender you already have. Its details will be updated."];
+        }
       }
     }
-    preview.rows.push({ record, cells, values, status, messages, tender: status === "ready" ? tender : null });
+    preview.rows.push({ record, cells, values, status, messages, tender: status === "ready" ? tender : null, existingId, patch });
     preview.total += 1;
     if (status === "ready") preview.ready += 1;
+    else if (status === "update") preview.updates += 1;
     else if (status === "duplicate") preview.duplicates += 1;
     else preview.invalid += 1;
   });
