@@ -26,9 +26,9 @@ function date(v:string){
 }
 export function normalizeTed(raw:unknown):FeedNotice[]{
  const payload=object(raw);
- if(!payload||!Array.isArray(payload.notices))throw new Error("Unexpected TED response format");
+ if(!payload||!Array.isArray(payload["notices"]))throw new Error("Unexpected TED response format");
  const seen=new Set<string>();const result:FeedNotice[]=[];
- for(const value of payload.notices.slice(0,50)){
+ for(const value of payload["notices"].slice(0,50)){
   const n=object(value);if(!n)continue;
   const id=strings(n["publication-number"])[0];
   const title=localized(n["notice-title"])[0];
