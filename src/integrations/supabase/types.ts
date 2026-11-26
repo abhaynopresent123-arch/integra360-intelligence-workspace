@@ -630,6 +630,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      ai_reserve_server: { Args: { _user_id: string; _feature: string }; Returns: string }
+      ai_complete_server: { Args: { _id: string; _user_id: string; _ok: boolean; _input_tokens: number; _output_tokens: number }; Returns: undefined }
       ai_reserve: { Args: { _feature: string }; Returns: string }
       bootstrap_session: { Args: never; Returns: undefined }
       current_user_is_member: { Args: { _org_id: string }; Returns: boolean }
