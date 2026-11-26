@@ -29,6 +29,13 @@
       "when": 1795676600000,
       "tag": "0003_ai_server_only_quota",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795676700000,
+      "tag": "0004_commerce_foundation",
+      "breakpoints": true
     }
   ]
 }
