@@ -30,3 +30,40 @@ jobs:
         run: bun run test
       - name: Production build (no deployment)
         run: bun run build
+  database-policy-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: integra_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local-ci-only
+      PGDATABASE: integra_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create disposable auth fixtures
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/security/auth-fixture.sql
+      - name: Apply migrations to disposable database
+        run: |
+          for file in drizzle/migrations/*.sql; do
+            psql -X -v ON_ERROR_STOP=1 -f "$file" || exit 1
+          done
+      - name: Run owner and tenant policy regression tests
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/security/owner-access.sql
