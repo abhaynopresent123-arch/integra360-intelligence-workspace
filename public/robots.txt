@@ -3,3 +3,8 @@ Allow: /
 Disallow: /workspace
 Disallow: /auth
 Disallow: /reset-password
+Disallow: /mcp
+Disallow: /.lovable/
+Disallow: /.well-known/
+
+Sitemap: https://integra360ai.lovable.app/sitemap.xml

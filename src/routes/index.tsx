@@ -1,3 +1,4 @@
+import { publicCanonical } from "@/lib/public-seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, LockKeyhole } from "lucide-react";
 
@@ -7,12 +8,13 @@ import { DIVISIONS } from "@/lib/divisions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: publicCanonical("/") }],
     meta: [
-      { title: "Integra360 Consulting & Intelligence | Integrated Expertise. Infinite Possibilities." },
+      { title: "Integra360 | Construction, Manpower & Business Consultancy" },
       {
         name: "description",
         content:
-          "Integra360 brings Civil, Finance, HR, Legal, AI and Academy expertise together under one consultancy, with a private workspace for partner organisations.",
+          "Integra360 by Ranjeet Consultancy provides an enquiry platform for construction, infrastructure, manpower, HR, finance and contract support in India.",
       },
       { property: "og:title", content: "Integra360 Consulting & Intelligence" },
       {
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/")({
         content: "Integrated Expertise. Infinite Possibilities. Six divisions, one consultancy.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicCanonical("/") },
       { name: "twitter:card", content: "summary" },
     ],
   }),
