@@ -1,4 +1,4 @@
-import type {ReactNode} from "react";
+import type {ReactNode,CSSProperties} from "react";
 import {cn} from "@/lib/utils";
 export type ArtKind="civil"|"finance"|"hr"|"legal"|"ai"|"academy"|"tenders"|"documents"|"tasks"|"customers"|"marketing"|"access"|"tools";
 const palette:Record<ArtKind,[string,string,string]> = {
@@ -23,5 +23,5 @@ function Picture({kind}:{kind:ArtKind}):ReactNode {
 }
 export function ServiceArt({kind,className}:{kind:ArtKind;className?:string}){
  const [bg,ink,accent]=palette[kind];
- return <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={cn("size-16 shrink-0",className)} xmlns="http://www.w3.org/2000/svg" style={{color:ink,"--art-bg":bg,"--art-accent":accent} as React.CSSProperties}><rect width="64" height="64" rx="15" fill={bg}/><circle cx="51" cy="10" r="19" fill={ink} opacity=".07"/><g stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" fill="none"><Picture kind={kind}/></g></svg>;
+ return <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={cn("size-16 shrink-0",className)} xmlns="http://www.w3.org/2000/svg" style={{color:ink,"--art-bg":bg,"--art-accent":accent} as CSSProperties}><rect width="64" height="64" rx="15" fill={bg}/><circle cx="51" cy="10" r="19" fill={ink} opacity=".07"/><g stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" fill="none"><Picture kind={kind}/></g></svg>;
 }
