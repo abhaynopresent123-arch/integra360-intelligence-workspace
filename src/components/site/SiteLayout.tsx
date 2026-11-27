@@ -125,6 +125,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 </Link>
               </li>
               <li>Access is by invitation only.</li>
+              <li><a href="/about#privacy" className="hover:text-foreground">Privacy notice</a></li>
+              <li><a href="/about#terms" className="hover:text-foreground">Website terms</a></li>
             </ul>
           </div>
         </div>

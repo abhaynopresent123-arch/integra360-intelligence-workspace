@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { LaunchPolicies } from "@/components/site/LaunchPolicies";
 import { PageHero, SiteLayout } from "@/components/site/SiteLayout";
 import { Button } from "@/components/ui/button";
 
@@ -78,6 +79,7 @@ function About() {
           </Button>
         </div>
       </section>
+      <LaunchPolicies />
     </SiteLayout>
   );
 }
