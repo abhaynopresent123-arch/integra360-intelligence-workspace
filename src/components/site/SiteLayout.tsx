@@ -18,13 +18,13 @@ function WorkspaceButton({ onClick }: { onClick?: () => void }) {
   return email ? (
     <Button asChild size="sm">
       <Link to="/workspace" {...(onClick ? { onClick } : {})}>
-        Open workspace
+        My work area
       </Link>
     </Button>
   ) : (
     <Button asChild size="sm" variant="outline">
       <Link to="/auth" {...(onClick ? { onClick } : {})}>
-        Partner sign in
+        Owner / partner login
       </Link>
     </Button>
   );
@@ -103,12 +103,12 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           <div>
             <Logo />
             <p className="mt-4 max-w-xs font-display text-xl italic text-muted-foreground">
-              Integrated Expertise. Infinite Possibilities.
+              One place for work and business support.
             </p>
             <address className="mt-4 not-italic text-sm text-muted-foreground space-y-1"><p>Operated by Ranjeet Consultancy</p><p>Panchwati nagar, Rajgir Nalanda 803116, India</p><p><a className="break-all hover:underline" href="mailto:abhaynopresent123@gmail.com">abhaynopresent123@gmail.com</a></p><p><a href="tel:+918210650120" className="hover:underline">+91 8210650120</a></p></address>
           </div>
           <div>
-            <h2 className="eyebrow">Explore</h2>
+            <h2 className="eyebrow">Useful links</h2>
             <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
               <li><a href="/#free-tools" className="hover:text-foreground">Free tools</a></li>
               {NAV.map((item) => (
@@ -125,10 +125,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link to="/auth" className="hover:text-foreground">
-                  Partner workspace sign in
+                  Owner / partner login
                 </Link>
               </li>
-              <li>Access is by invitation only.</li>
+              <li>Only approved users can log in.</li>
               <li><a href="/about#privacy" className="hover:text-foreground">Privacy notice</a></li>
               <li><a href="/about#terms" className="hover:text-foreground">Website terms</a></li>
             </ul>
