@@ -13,6 +13,10 @@ describe("TED discovery feed",()=>{
   const [n]=normalizeTed({notices:[{...sample,"notice-title":{fra:"Travaux"},"deadline-receipt-tender-date-lot":null}]});expect(n?.title).toBe("Travaux");expect(n?.deadlineDates).toEqual([]);
  });
  it("flags uncertain deadlines and validates fixed search sectors",()=>{
-  expect(deadlineLabel([],"2026-11-26")).toContain("verify");expect(deadlineLabel(["2026-11-25"],"2026-11-26")).toContain("past");expect(deadlineLabel(["2026-11-26"],"2026-11-26")).toContain("today");expect(FeedInput.safeParse({sector:"arbitrary query"}).success).toBe(false);
+  expect(deadlineLabel([],"2026-11-26")).toContain("verify");expect(deadlineLabel(["2026-11-25"],"2026-11-26")).toContain("past");expect(deadlineLabel(["2026-11-26"],"2026-11-26")).toContain("today");expect(FeedInput.safeParse({sector:"arbitrary query",organizationId:"12345678-1234-4234-8234-123456789012"}).success).toBe(false);
+  expect(FeedInput.safeParse({sector:"hydro",organizationId:"12345678-1234-4234-8234-123456789012"}).success).toBe(true);
+  expect(FeedInput.safeParse({sector:"hydro"}).success).toBe(false);
+  expect(FeedInput.safeParse({sector:"hydro",organizationId:"bad"}).success).toBe(false);
+  expect(FeedInput.safeParse({sector:"hydro",organizationId:"12345678-1234-4234-8234-123456789012",isOwner:true}).success).toBe(false);
  });
 });
