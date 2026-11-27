@@ -108,7 +108,7 @@ function OwnerAccess() {
       <Button disabled={busy||!projectName.trim()||org.status!=="active"} onClick={()=>void act(()=>supabase.from("projects").insert({organization_id:org.id,name:projectName.trim(),created_by:ws.userId}),"Project created.")}>Create project</Button>
       {projects.map(p=><p key={p.id}>{p.name}</p>)}
     </section>
-    <AiOperations />
+    <div id="ai-operations" className="scroll-mt-6"><AiOperations /></div>
     <CommercialSettings />
     <section className={panel}>
       <h2 className="font-semibold">Recent audit events (all companies)</h2>

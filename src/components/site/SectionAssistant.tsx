@@ -1,3 +1,4 @@
+import {ServiceArt} from "@/components/ui/ServiceArt";
 import {useState} from "react";
 import {Link} from "@tanstack/react-router";
 import {Button} from "@/components/ui/button";
@@ -13,5 +14,5 @@ export type GuideSection=keyof typeof SECTION_GUIDANCE;
 export function SectionAssistant({section}:{section:GuideSection}){
  const g=SECTION_GUIDANCE[section];const [selected,setSelected]=useState<number|null>(null);
  const item=selected===null?undefined:g.items[selected];
- return <section className="mt-6 space-y-3 rounded-xl border border-border bg-card p-4"><h2 className="font-display text-2xl">{g.label} assistant</h2><p className="text-xs text-muted-foreground">Free ready-made answers. These are not live AI replies. Public AI chat is not open yet.</p><div className="space-y-2">{g.items.map(([q],i)=><Button key={q} className="h-auto w-full whitespace-normal text-left justify-start" variant="outline" onClick={()=>setSelected(i)}>{q}</Button>)}</div>{item&&<div aria-live="polite" className="rounded border border-border p-3 space-y-2"><p className="text-sm font-semibold">{item[0]}</p><p className="text-sm">{item[1]}</p></div>}<Link to="/contact" search={{division:section}} className="text-primary text-sm underline">Talk to us about your work</Link></section>;
+ return <section className="mt-6 space-y-3 rounded-xl border border-border bg-card p-4"><div className="flex items-center gap-3"><ServiceArt kind={section} className="size-12"/><h2 className="text-lg font-semibold">{g.label} help</h2></div><p className="text-xs text-muted-foreground">Free ready-made answers. These are not live AI replies. Public AI chat is not open yet.</p><div className="space-y-2">{g.items.map(([q],i)=><Button key={q} className="h-auto w-full whitespace-normal text-left justify-start" variant="outline" onClick={()=>setSelected(i)}>{q}</Button>)}</div>{item&&<div aria-live="polite" className="rounded border border-border p-3 space-y-2"><p className="text-sm font-semibold">{item[0]}</p><p className="text-sm">{item[1]}</p></div>}<Link to="/contact" search={{division:section}} className="text-primary text-sm underline">Talk to us about your work</Link></section>;
 }

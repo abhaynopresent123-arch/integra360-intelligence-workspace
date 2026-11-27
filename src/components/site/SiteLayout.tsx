@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { ServiceArt,type ArtKind } from "@/components/ui/ServiceArt";
 import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { sessionQuery } from "@/lib/session";
@@ -144,12 +145,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHero({ eyebrow, title, intro }: { eyebrow: string; title: string; intro: string }) {
+export function PageHero({ eyebrow, title, intro, art }: { eyebrow: string; title: string; intro: string; art?:ArtKind }) {
   return (
     <section className="bg-blueprint border-b border-border/70">
       <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
+        {art&&<ServiceArt kind={art} className="mb-5 size-20 sm:size-24"/>}
         <p className="eyebrow">{eyebrow}</p>
-        <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[1.05] md:text-6xl">{title}</h1>
+        <h1 className="mt-4 max-w-3xl font-display text-4xl leading-[1.05] md:text-6xl">{title}</h1>
         <p className="mt-6 max-w-2xl text-lg text-muted-foreground">{intro}</p>
       </div>
     </section>
