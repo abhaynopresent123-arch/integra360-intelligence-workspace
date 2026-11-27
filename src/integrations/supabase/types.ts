@@ -20,6 +20,12 @@ export type Database = {
         Update: { organization_id?: string; profile?: Json; updated_at?: string }
         Relationships: [{ foreignKeyName: "tender_capability_profiles_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: true; referencedRelation: "organizations"; referencedColumns: ["id"] }]
       }
+      ai_release_gate: {
+        Row: { id: boolean; mode: string; consumed: boolean; consumed_at: string | null }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       access_grants: {
         Row: {
           action: string

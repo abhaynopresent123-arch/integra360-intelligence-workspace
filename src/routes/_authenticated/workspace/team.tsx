@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { AiOperations } from "@/components/workspace/AiOperations";
 import { CommercialSettings } from "@/components/workspace/CommercialSettings";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -105,6 +106,7 @@ function OwnerAccess() {
       <Button disabled={busy||!projectName.trim()||org.status!=="active"} onClick={()=>void act(()=>supabase.from("projects").insert({organization_id:org.id,name:projectName.trim(),created_by:ws.userId}),"Project created.")}>Create project</Button>
       {projects.map(p=><p key={p.id}>{p.name}</p>)}
     </section>
+    <AiOperations />
     <CommercialSettings />
     <section className={panel}>
       <h2 className="font-semibold">Recent audit events (all companies)</h2>
