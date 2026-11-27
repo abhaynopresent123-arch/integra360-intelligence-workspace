@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { WINGS,emptyRecord,recordPayload,RECORD_STATUSES,type Wing,type RecordForm } from "@/lib/business-records";
+import { SectionAssistant } from "@/components/site/SectionAssistant";
 import { LiveTenderFeed } from "@/components/workspace/LiveTenderFeed";
 import { TenderSources } from "@/components/workspace/TenderSources";
 import { allowed,anyScope } from "@/lib/partner-access";
@@ -84,6 +85,7 @@ export function PartnerWorkspace(){
   <header><p className="eyebrow">Partner workspace · Restricted beta</p><h1 className="font-display text-3xl">{ws.organizationName}</h1><p className="text-muted-foreground">Only records and actions granted by the owner are available. AI, exports and payments are not enabled for partners.</p></header>
   <div className="flex flex-wrap gap-2">{tabs.map(t=>{const k=t==="services"?"service_enquiries":t==="tenders"?"tenders":t+"_records";return <Button key={t} variant={tab===t?"default":"outline"} disabled={busy||!(t==="tenders"?allowed(grants,k,"view"):anyScope(grants,k,"view"))} onClick={()=>{setTab(t);reset();setMessage("");}}>{t==="services"?"Assigned services":t==="tenders"?"Tenders":WINGS[t].label}</Button>;})}</div>
   <p role="status" aria-live="polite">{message}</p>
+  {wing&&canView&&<SectionAssistant key={wing} section={wing==="engineering"?"civil":wing}/> }
   {tab==="tenders"&&allowed(grants,"tenders","view")&&<><LiveTenderFeed permitted /><details className="my-4"><summary className="cursor-pointer font-semibold">Other official procurement portals</summary><TenderSources /></details></>}
   {!canView?<p>No view permission for this section. Select another authorized section or contact the owner.</p>:data.isPending?<p>Loading permitted records…</p>:data.isError||!data.data?<p role="alert">Records unavailable. <Button variant="outline" onClick={()=>void data.refetch()}>Retry</Button></p>:<>
    {wing&&<>
