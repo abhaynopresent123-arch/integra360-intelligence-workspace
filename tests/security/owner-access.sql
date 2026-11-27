@@ -139,10 +139,10 @@ end$$;
 reset role;
 update public.platform_settings set ai_enabled=true,ai_monthly_token_cap=7400,ai_max_output_tokens=1200 where id;
 set local role service_role;
-do $begin
+do $$begin
  begin perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','test-model'); raise exception 'Zero budget allowed'; exception when raise_exception then if sqlerrm<>'budget_not_configured' then raise; end if; end;
  begin perform public.ai_reserve_server('10000000-0000-4000-8000-000000000001','hr_basic'); raise exception 'Legacy quota bypass'; exception when insufficient_privilege then null; end;
-end$;
+end$$;
 reset role;
 update public.ai_budget set monthly_paise=37,model='test-model',rate_ceiling_paise_per_million=10000 where id;
 set local role service_role;
