@@ -37,6 +37,7 @@ export function ServiceRequest(){
       <label className="block">Work scope and customer organisation<textarea className={field} name="details" required minLength={10} maxLength={4000} rows={5}/></label>
       <div hidden><input name="service_website" tabIndex={-1} autoComplete="off"/></div>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" required/>I agree that Integra360 may use these details to respond and share necessary information with an authorized service partner for this request. Do not include confidential documents or sensitive worker information.</label>
+      <p className="text-xs text-muted-foreground">Read our <a href="/about#privacy" className="underline">privacy notice</a> and <a href="/about#terms" className="underline">website terms</a>.</p>
       {error&&<p role="alert" className="break-words text-sm text-destructive">{error}</p>}
       <Button type="submit" disabled={busy}>{busy?"Sending…":"Submit service request"}</Button>
     </form>}
