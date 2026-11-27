@@ -18,7 +18,7 @@ export const Route = createFileRoute("/services/$slug")({
     if (!d) {
       return { meta: [{ title: "Division not found | Integra360" }, { name: "robots", content: "noindex" }] };
     }
-    const title = `${d.name} division | Integra360 Consulting & Intelligence`;
+    const title = `${d.name} services | Integra360 Consulting & Intelligence`;
     return {
       links: [{ rel: "canonical", href: publicCanonical(`/services/${d.slug}`) }],
       meta: [
@@ -40,13 +40,13 @@ function DivisionPage() {
   const others = DIVISIONS.filter((x) => x.slug !== d.slug);
   return (
     <SiteLayout>
-      <PageHero eyebrow={`Division · ${d.short}`} title={d.name} intro={d.summary} />
+      <PageHero eyebrow={d.short} title={d.name} intro={d.summary} />
       <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 lg:grid-cols-[1.5fr_1fr]">
         <div>
           <Link to="/services" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-4" aria-hidden="true" /> All divisions
+            <ArrowLeft className="size-4" aria-hidden="true" /> All services
           </Link>
-          <h2 className="mt-8 font-display text-3xl">Where we can help</h2>
+          <h2 className="mt-8 font-display text-3xl">What we can help with</h2>
           <ul className="mt-6 space-y-4">
             {d.focus.map((f) => (
               <li key={f} className="flex gap-3 border-b border-border/60 pb-4">
@@ -55,7 +55,7 @@ function DivisionPage() {
               </li>
             ))}
           </ul>
-          <h2 className="mt-12 font-display text-3xl">What you should expect</h2>
+          <h2 className="mt-12 font-display text-3xl">What we aim to help you achieve</h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {d.outcomes.map((o) => (
               <li key={o} className="rounded-lg border border-border bg-card p-5 text-sm text-muted-foreground">
@@ -65,10 +65,10 @@ function DivisionPage() {
           </ul>
         </div>
         <aside className="h-fit rounded-xl border border-border bg-card p-7 shadow-card">
-          <p className="eyebrow">Start a conversation</p>
-          <h2 className="mt-3 font-display text-2xl">Tell us what you are working on</h2>
+          <p className="eyebrow">Need help?</p>
+          <h2 className="mt-3 font-display text-2xl">Tell us about your work</h2>
           <p className="mt-3 text-sm text-muted-foreground">
-            Send a short note about your situation. Scope is agreed with you before any work begins.
+            Tell us what you need, where the work is and when you need it. We agree on the work before starting.
           </p>
           <Button asChild className="mt-6 w-full">
             <Link to="/contact" search={{ division: d.slug }}>
@@ -76,7 +76,7 @@ function DivisionPage() {
             </Link>
           </Button>
           <SectionAssistant key={d.slug} section={d.slug}/>
-          <h3 className="eyebrow mt-10">Other divisions</h3>
+          <h3 className="eyebrow mt-10">Other services</h3>
           <ul className="mt-4 flex flex-wrap gap-2">
             {others.map((o) => (
               <li key={o.slug}>
