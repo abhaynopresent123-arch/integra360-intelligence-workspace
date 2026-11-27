@@ -26,6 +26,18 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      business_tasks: {
+        Row: { id:string; organization_id:string; department:string; title:string; description:string; source_reference:string; due_date:string|null; status:string; created_by:string; created_at:string; updated_at:string; review_note:string; reviewed_by:string|null; reviewed_at:string|null }
+        Insert: { id?:string; organization_id:string; department:string; title:string; description?:string; source_reference?:string; due_date?:string|null; created_by:string }
+        Update: { department?:string; title?:string; description?:string; source_reference?:string; due_date?:string|null; status?:string; review_note?:string }
+        Relationships: [{ foreignKeyName:"business_tasks_organization_id_fkey"; columns:["organization_id"]; isOneToOne:false; referencedRelation:"organizations"; referencedColumns:["id"] }]
+      }
+      business_task_events: {
+        Row: { id:number; task_id:string; organization_id:string; actor_id:string; from_status:string|null; to_status:string; created_at:string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       access_grants: {
         Row: {
           action: string
