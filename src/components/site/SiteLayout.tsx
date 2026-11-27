@@ -103,6 +103,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <p className="mt-4 max-w-xs font-display text-xl italic text-muted-foreground">
               Integrated Expertise. Infinite Possibilities.
             </p>
+            <address className="mt-4 not-italic text-sm text-muted-foreground space-y-1"><p>Operated by Ranjeet Consultancy</p><p>Panchwati nagar, Rajgir Nalanda 803116, India</p><p><a className="break-all hover:underline" href="mailto:abhaynopresent123@gmail.com">abhaynopresent123@gmail.com</a></p><p><a href="tel:+918210650120" className="hover:underline">+91 8210650120</a></p></address>
           </div>
           <div>
             <h2 className="eyebrow">Explore</h2>
@@ -125,6 +126,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 </Link>
               </li>
               <li>Access is by invitation only.</li>
+              <li><a href="/about#privacy" className="hover:text-foreground">Privacy notice</a></li>
+              <li><a href="/about#terms" className="hover:text-foreground">Website terms</a></li>
             </ul>
           </div>
         </div>
