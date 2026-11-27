@@ -9,7 +9,7 @@ alter table public.access_grants add constraint access_grants_valid_pair check (
  or (tool='business_tasks' and action='view')
 );
 alter table public.business_tasks add column assigned_user_id uuid;
-alter table public.business_tasks add constraint task_assignee_membership foreign key(assigned_user_id,organization_id) references public.user_roles(user_id,organization_id);
+-- Keep historical assignee IDs when membership is removed; active membership and the grant are rechecked by RLS on every read.
 grant update(assigned_user_id) on public.business_tasks to authenticated;
 create index business_tasks_assigned_idx on public.business_tasks(assigned_user_id,organization_id);
 create policy "Assigned partner reads approved work only" on public.business_tasks for select to authenticated using(
