@@ -165,9 +165,9 @@ end$$;
 reset role;
 update public.ai_budget set monthly_paise=37,model='test-model',rate_ceiling_paise_per_million=10000 where id;
 set local role service_role;
-do $begin
+do $$begin
  begin perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','test-model'); raise exception 'Locked gate permitted reservation'; exception when raise_exception then if sqlerrm<>'ai_release_locked' then raise;end if;end;
-end$;
+end$$;
 reset role;
 update public.ai_release_gate set mode='single_test' where id;
 set local role service_role;
@@ -194,14 +194,14 @@ end$$;
 reset role;
 update public.ai_budget set monthly_paise=370 where id;
 set local role service_role;
-do $begin
+do $$begin
  begin perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','test-model'); raise exception 'Second attempt accepted'; exception when raise_exception then if sqlerrm<>'single_test_already_attempted' then raise;end if;end;
-end$;
+end$$;
 reset role;
-do $begin
+do $$begin
  if not exists(select 1 from public.ai_release_gate where id and consumed and consumed_at is not null) then raise exception 'Attempt not consumed';end if;
  if has_table_privilege('authenticated','public.ai_release_gate','UPDATE') or has_table_privilege('anon','public.ai_release_gate','SELECT') then raise exception 'Gate access leak';end if;
-end$;
+end$$;
 -- Commercial beta: draft prices are owner-only and no API role can create payments.
 reset role;
 set local role authenticated;
