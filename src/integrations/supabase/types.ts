@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      tender_capability_profiles: {
+        Row: { organization_id: string; profile: Json; updated_at: string }
+        Insert: { organization_id: string; profile?: Json; updated_at?: string }
+        Update: { organization_id?: string; profile?: Json; updated_at?: string }
+        Relationships: [{ foreignKeyName: "tender_capability_profiles_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: true; referencedRelation: "organizations"; referencedColumns: ["id"] }]
+      }
       access_grants: {
         Row: {
           action: string
