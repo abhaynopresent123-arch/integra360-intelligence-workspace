@@ -2,6 +2,7 @@ import { publicCanonical } from "@/lib/public-seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, LockKeyhole } from "lucide-react";
 
+import { ServiceArt } from "@/components/ui/ServiceArt";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { HindiHelp } from "@/components/site/HindiHelp";
 import { PublicTools } from "@/components/site/PublicTools";
@@ -93,7 +94,7 @@ function Index() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:py-24 lg:grid-cols-[1.15fr_1fr]">
           <div>
             <p className="eyebrow">Integra360 · Business and work support</p>
-            <h1 className="mt-5 font-display text-[3.2rem] leading-[1.02] sm:text-7xl">
+            <h1 className="mt-5 font-display text-[2.65rem] leading-[1.04] sm:text-6xl lg:text-7xl">
               Your work. Your business. <span className="italic text-primary">Our support.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">
@@ -110,7 +111,7 @@ function Index() {
               </Button>
             </div>
           </div>
-          <div className="grid gap-3 rounded-2xl border border-border bg-card p-5"><p className="eyebrow">Start here</p>{[{title:"I need workers or construction support",body:"Tell us the work location, scope and manpower required.",href:"/contact#physical-services"},{title:"I need help with my business",body:"Explore finance, contracts, HR and engineering services.",href:"/services"},{title:"I want to learn and plan",body:"Try free calculators or explore training support.",href:"#free-tools"}].map(x=><a key={x.title} href={x.href} className="block rounded-lg border border-border p-4 hover:border-primary focus-visible:outline focus-visible:outline-2"><span className="font-semibold">{x.title}</span><span className="mt-1 block text-sm text-muted-foreground">{x.body}</span></a>)}</div>
+          <div className="grid gap-3 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-6"><p className="eyebrow">Start here</p>{([{title:"I need workers or construction help",body:"Tell us the work site, type of work and number of workers.",href:"/contact#physical-services",art:"civil"},{title:"I need help with my business",body:"Explore accounts, contracts, manpower and engineering.",href:"/services",art:"customers"},{title:"I want to learn and calculate",body:"Try free calculators and practical learning.",href:"#free-tools",art:"tools"}] as const).map(x=><a key={x.title} href={x.href} className="visual-link flex min-h-24 items-center gap-3 rounded-2xl border border-border bg-background/60 p-3 sm:p-4"><ServiceArt kind={x.art} className="size-14 sm:size-16"/><span className="min-w-0 flex-1"><span className="block font-semibold">{x.title}</span><span className="mt-1 block text-sm text-muted-foreground">{x.body}</span></span><ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-primary"/></a>)}</div>
         </div>
       </section>
 
@@ -127,18 +128,18 @@ function Index() {
             See all services
           </Link>
         </div>
-        <ul className="mt-10 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {DIVISIONS.map((d, i) => (
-            <li key={d.slug} className="bg-background">
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {DIVISIONS.map((d) => (
+            <li key={d.slug} className="min-w-0">
               <Link
                 to="/services/$slug"
                 params={{ slug: d.slug }}
-                className="group flex h-full flex-col p-7 transition-colors hover:bg-card"
+                className="visual-link group flex h-full flex-col rounded-2xl border border-border bg-card p-5 sm:p-6"
               >
-                <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
-                <span className="mt-6 flex items-center justify-between gap-2 font-display text-2xl">
+                <ServiceArt kind={d.slug} className="size-20"/>
+                <span className="mt-4 flex items-start justify-between gap-2 font-semibold text-xl leading-snug">
                   {d.name}
-                  <ArrowUpRight className="size-5 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                  <ArrowUpRight className="size-5 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                 </span>
                 <span className="mt-2 text-sm text-muted-foreground">{d.short}</span>
               </Link>
