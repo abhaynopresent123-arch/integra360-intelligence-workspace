@@ -51,6 +51,7 @@ function Contact() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if(busy)return;
     const form = new FormData(e.currentTarget);
     // Hidden field that real visitors never fill in.
     if (String(form.get("website") ?? "") !== "") {
@@ -102,14 +103,15 @@ function Contact() {
       <PageHero
         eyebrow="Enquire"
         title="Tell us what you are working on"
-        intro="Use the form below. Your message is stored privately and is only visible to the Integra360 owner. For physical services, use the separate request form below."
+        intro="Use the form below. Send a business enquiry or request workers and physical services. No account or payment is required to enquire."
       />
-      <section className="mx-auto max-w-2xl px-5 py-16">
+      <section className="mx-auto max-w-2xl px-5 pt-8"><div className="grid gap-3 sm:grid-cols-2"><a href="#general-enquiry" className="rounded-lg border border-border p-4 font-semibold">Business / consultancy enquiry</a><a href="#physical-services" className="rounded-lg border border-border p-4 font-semibold">Manpower / construction request</a></div><p className="mt-4 text-sm text-muted-foreground">Prefer to speak directly? <a className="underline" href="tel:+918210650120">Call +91 8210650120</a> or <a className="underline" href="mailto:abhaynopresent123@gmail.com">send an email</a>.</p></section>
+      <section id="general-enquiry" className="scroll-mt-24 mx-auto max-w-2xl px-5 py-10"><h2 className="font-display text-3xl mb-4">Business enquiry</h2>
         {sent ? (
           <div role="status" className="rounded-xl border border-primary/40 bg-card p-8 text-center shadow-card">
             <CheckCircle2 className="mx-auto size-10 text-primary" aria-hidden="true" />
             <h2 className="mt-4 font-display text-3xl">Enquiry received</h2>
-            <p className="mt-2 text-muted-foreground">Thank you. Your message has been recorded.</p>
+            <p className="mt-2 text-muted-foreground">Thank you. Your message has been recorded for review. This is not a booking or contract.</p><Button className="mt-4" variant="outline" onClick={()=>setSent(false)}>Send another enquiry</Button>
           </div>
         ) : (
           <form onSubmit={onSubmit} noValidate className="space-y-6 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
@@ -144,7 +146,7 @@ function Contact() {
             </div>
             <div>
               <Label htmlFor="message">How can we help?</Label>
-              <textarea id="message" name="message" required rows={6} maxLength={4000} className="field mt-2 h-auto py-2.5" {...aria("message")} />
+              <textarea id="message" name="message" required rows={6} maxLength={4000} placeholder="Describe your goal, location, scope and preferred timeline." className="field mt-2 h-auto py-2.5" {...aria("message")} />
               {err("message")}
             </div>
             <div className="hidden" aria-hidden="true">
