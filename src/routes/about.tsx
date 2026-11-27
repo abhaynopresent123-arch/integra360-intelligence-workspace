@@ -1,3 +1,4 @@
+import { publicCanonical } from "@/lib/public-seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { LaunchPolicies } from "@/components/site/LaunchPolicies";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
+    links: [{ rel: "canonical", href: publicCanonical("/about") }],
     meta: [
       { title: "About | Integra360 Consulting & Intelligence" },
       {
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/about")({
         content: "An integrated consultancy across Civil, Finance, HR, Legal, AI and Academy.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicCanonical("/about") },
       { name: "twitter:card", content: "summary" },
     ],
   }),
