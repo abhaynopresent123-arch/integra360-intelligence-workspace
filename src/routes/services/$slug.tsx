@@ -2,6 +2,7 @@ import { publicCanonical } from "@/lib/public-seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Check } from "lucide-react";
 
+import { SectionAssistant } from "@/components/site/SectionAssistant";
 import { PageHero, SiteLayout } from "@/components/site/SiteLayout";
 import { Button } from "@/components/ui/button";
 import { DIVISIONS, getDivision } from "@/lib/divisions";
@@ -74,6 +75,7 @@ function DivisionPage() {
               Enquire about {d.name}
             </Link>
           </Button>
+          <SectionAssistant key={d.slug} section={d.slug}/>
           <h3 className="eyebrow mt-10">Other divisions</h3>
           <ul className="mt-4 flex flex-wrap gap-2">
             {others.map((o) => (
