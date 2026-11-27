@@ -17,6 +17,8 @@ const tools = [
   ["Finance","finance_records",["view","create","edit","delete"]],
   ["Projects","projects",["create","edit"]],
   ["Service enquiries","service_enquiries",["view","edit"]],
+  ["Assigned approved tasks","business_tasks",["view"]],
+  ["Civil AI (not live)","engineering_ai",["use"]],
   ["HR AI (not live)","hr_ai",["use"]],
   ["Legal AI (not live)","legal_ai",["use"]],
   ["Finance AI (not live)","finance_ai",["use"]],
