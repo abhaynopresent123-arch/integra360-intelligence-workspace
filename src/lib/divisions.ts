@@ -1,5 +1,4 @@
-// Public division content. Descriptions are draft scope outlines, not claims
-// about past work, credentials or clients.
+// Public service descriptions are proposed scope, not claims about credentials or past work.
 export interface Division {
   slug: "civil" | "finance" | "hr" | "legal" | "ai" | "academy";
   name: string;
@@ -8,99 +7,15 @@ export interface Division {
   focus: string[];
   outcomes: string[];
 }
-
 export const DIVISIONS: Division[] = [
-  {
-    slug: "civil",
-    name: "Civil",
-    short: "Construction and infrastructure advisory",
-    summary:
-      "Support for contractors and project owners across the tender-to-delivery cycle: finding the right opportunities, preparing a disciplined bid, and keeping delivery under control.",
-    focus: [
-      "Tender screening and bid / no-bid decision support",
-      "Eligibility and pre-qualification review",
-      "Bid planning, document coordination and submission checklists",
-      "Project controls: scope, schedule and cost tracking",
-    ],
-    outcomes: [
-      "A clear, recorded reason for every bid decision",
-      "Fewer missed deadlines and incomplete submissions",
-    ],
-  },
-  {
-    slug: "finance",
-    name: "Finance",
-    short: "Financial planning and commercial control",
-    summary:
-      "Practical finance support for growing businesses: understanding cash, pricing work properly and presenting numbers that decision-makers can trust.",
-    focus: [
-      "Budgeting, forecasting and cash-flow planning",
-      "Bid costing and margin review",
-      "Management reporting and dashboards",
-      "Process review for billing, payables and approvals",
-    ],
-    outcomes: ["Numbers that tie back to source records", "Earlier warning on cash and margin pressure"],
-  },
-  {
-    slug: "hr",
-    name: "HR",
-    short: "People, policy and workforce planning",
-    summary:
-      "Help with building the people side of the business: clear roles, fair policies and a workforce plan that matches the project pipeline.",
-    focus: [
-      "Organisation design and role definitions",
-      "HR policies and employee handbooks",
-      "Recruitment process and onboarding structure",
-      "Workforce planning for project-based teams",
-    ],
-    outcomes: ["Clear responsibilities across teams", "Consistent, documented people processes"],
-  },
-  {
-    slug: "legal",
-    name: "Legal",
-    short: "Contract and compliance support",
-    summary:
-      "Structured support around contracts and compliance obligations, so commercial teams know what they are signing and what they must deliver. Formal legal advice is provided only by appropriately qualified professionals.",
-    focus: [
-      "Contract review coordination and obligation tracking",
-      "Tender condition and risk summaries",
-      "Compliance checklists and registers",
-      "Dispute-avoidance practices and record keeping",
-    ],
-    outcomes: ["Obligations visible before signature", "A reliable record when questions arise"],
-  },
-  {
-    slug: "ai",
-    name: "AI",
-    short: "Responsible AI and data enablement",
-    summary:
-      "Sensible adoption of AI and data tools inside real business processes: starting from the decision to be improved, not the technology.",
-    focus: [
-      "Use-case discovery and readiness assessment",
-      "Data structuring for reporting and analysis",
-      "Workflow automation design with human review",
-      "Governance: privacy, access control and auditability",
-    ],
-    outcomes: ["AI used where it measurably helps", "Controls that keep sensitive data private"],
-  },
-  {
-    slug: "academy",
-    name: "Academy",
-    short: "Training and capability building",
-    summary:
-      "Focused learning for teams that need to apply new practices on live work: short, practical and built around the organisation's own processes.",
-    focus: [
-      "Tendering and bid-management fundamentals",
-      "Finance for non-finance managers",
-      "Working effectively with data and AI tools",
-      "Custom workshops built around your processes",
-    ],
-    outcomes: ["Skills applied directly to current work", "Shared language across departments"],
-  },
+ {slug:"civil",name:"Construction & Civil Works",short:"Tenders, estimates and site work",summary:"Help for contractors and project owners, from finding suitable tenders to planning and tracking construction work.",focus:["Find suitable tenders and decide whether to bid","Check required experience, licences and financial eligibility","Prepare a bill of quantities (BOQ), bid plan and document checklist","Track work quantities, time and costs"],outcomes:["Understand the requirements before bidding","Keep track of documents, work and deadlines"]},
+ {slug:"finance",name:"Accounts & Finance",short:"Budget, bills and money planning",summary:"Plan your business expenses, estimate work costs and keep track of money coming in and going out.",focus:["Prepare budgets and cash-flow plans","Estimate tender costs and profit margins","Prepare business reports from your records","Review bills, amounts due and payment approvals"],outcomes:["Understand your income and expenses","Spot possible cash shortages early"]},
+ {slug:"hr",name:"Manpower & HR",short:"Workers, staff, attendance and wages",summary:"Plan how many workers and staff you need, define their work and maintain clear employment records.",focus:["Define jobs, duties and staffing needs","Prepare HR policies and employee handbooks","Plan recruitment and joining formalities","Plan manpower for projects and review attendance and wages"],outcomes:["Clear duties for workers and staff","Better organised employment records"]},
+ {slug:"legal",name:"Contracts & Legal Support",short:"Agreements, work orders and compliance",summary:"Understand contract terms, responsibilities and required records before agreeing to work. Formal legal advice is provided only by qualified professionals.",focus:["Arrange contract review and track responsibilities","Check tender conditions and possible risks","Prepare compliance checklists and registers","Keep records to help avoid disputes"],outcomes:["Understand obligations before signing","Maintain records for future review"]},
+ {slug:"ai",name:"AI & Digital Tools",short:"Simpler office work with technology",summary:"Find practical ways to use artificial intelligence (AI) and digital tools to reduce repetitive office work. Public live AI chat is not open yet.",focus:["Find suitable tasks for AI tools","Organise records for reporting and analysis","Plan automated steps with human review","Protect private data and control access"],outcomes:["Use AI where it can save time","Keep people in charge and private data protected"]},
+ {slug:"academy",name:"Training & Learning",short:"Practical skills for work and business",summary:"Learn useful skills for everyday work through practical training suited to your needs.",focus:["Learn how to read tenders and prepare bids","Understand basic finance for business and site teams","Learn to work with data and AI tools","Discuss training suited to your team's work"],outcomes:["Apply learning to everyday tasks","Help teams work together more clearly"]},
 ];
-
 export const DIVISION_SLUGS = DIVISIONS.map((d) => d.slug);
-
 export function getDivision(slug: string): Division | undefined {
   return DIVISIONS.find((d) => d.slug === slug);
 }

@@ -7,6 +7,9 @@ import { useWebMCP } from "use-webmcp-tool";
 
 import { DecisionBadge, EmptyState, PageHeader } from "@/components/workspace/parts";
 import { TenderForm, type TenderPayload } from "@/components/workspace/TenderForm";
+import { LiveTenderFeed } from "@/components/workspace/LiveTenderFeed";
+import { TenderSources } from "@/components/workspace/TenderSources";
+import { TenderQualification } from "@/components/workspace/TenderQualification";
 import { TenderImport } from "@/components/workspace/TenderImport";
 import {
   AlertDialog,
@@ -233,6 +236,10 @@ function TendersPage() {
         }
       />
 
+      <LiveTenderFeed />
+      <TenderQualification tenders={all} />
+      <details className="my-4"><summary className="cursor-pointer font-semibold">Other official procurement portals</summary><TenderSources /></details>
+      <h2 className="mb-3 font-display text-2xl">Private company tender register</h2>
       <form role="search" aria-label="Filter tenders" className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" onSubmit={(e) => e.preventDefault()}>
         <div>
           <label htmlFor="f-search" className="sr-only">

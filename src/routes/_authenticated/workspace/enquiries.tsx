@@ -31,6 +31,12 @@ function Enquiries() {
       return data;
     },
   });
+  const draft = useMutation({
+    mutationFn: async (id: string) => {
+      const owner=await supabase.rpc("is_platform_owner");if(owner.error||owner.data!==true)throw Error("Owner access required");
+      const r=await supabase.from("business_tasks").insert({organization_id:ws.organizationId,created_by:ws.userId,department:"customer_service",title:"Follow up website enquiry",source_reference:"Website enquiry "+id,description:"Review the original enquiry. Confirm scope, customer consent, price, delivery and approval before any dispatch."}).select("id").single();if(r.error||!r.data)throw Error("Draft not saved");
+    },onSuccess:()=>{toast.success("Follow-up draft saved for "+ws.organizationName);void queryClient.invalidateQueries({queryKey:["business-tasks",ws.userId,ws.organizationId]});},onError:()=>toast.error("Follow-up draft not confirmed")
+  });
   const remove = useMutation({
     mutationFn: async (id: string) => {
       const owner = await supabase.rpc("is_platform_owner");
@@ -73,6 +79,7 @@ function Enquiries() {
                       {new Date(e.created_at).toLocaleString("en-GB")}
                     </p>
                   </div>
+                  <Button variant="outline" size="sm" disabled={draft.isPending} onClick={()=>{if(window.confirm("Create a private follow-up draft in "+ws.organizationName+"?"))draft.mutate(e.id);}}>Create follow-up draft</Button>
                   <Button variant="ghost" size="sm" disabled={remove.isPending} onClick={() => { if (window.confirm("Delete this enquiry permanently?")) remove.mutate(e.id); }}>
                     <Trash2 /> Delete
                   </Button>

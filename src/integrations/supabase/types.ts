@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      tender_capability_profiles: {
+        Row: { organization_id: string; profile: Json; updated_at: string }
+        Insert: { organization_id: string; profile?: Json; updated_at?: string }
+        Update: { organization_id?: string; profile?: Json; updated_at?: string }
+        Relationships: [{ foreignKeyName: "tender_capability_profiles_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: true; referencedRelation: "organizations"; referencedColumns: ["id"] }]
+      }
+      ai_release_gate: {
+        Row: { id: boolean; mode: string; consumed: boolean; consumed_at: string | null }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      business_tasks: {
+        Row: { assigned_user_id:string|null; id:string; organization_id:string; department:string; title:string; description:string; source_reference:string; due_date:string|null; status:string; created_by:string; created_at:string; updated_at:string; review_note:string; reviewed_by:string|null; reviewed_at:string|null }
+        Insert: { assigned_user_id?:string|null; id?:string; organization_id:string; department:string; title:string; description?:string; source_reference?:string; due_date?:string|null; created_by:string }
+        Update: { assigned_user_id?:string|null; department?:string; title?:string; description?:string; source_reference?:string; due_date?:string|null; status?:string; review_note?:string }
+        Relationships: [{ foreignKeyName:"business_tasks_organization_id_fkey"; columns:["organization_id"]; isOneToOne:false; referencedRelation:"organizations"; referencedColumns:["id"] }]
+      }
+      business_task_events: {
+        Row: { id:number; task_id:string; organization_id:string; actor_id:string; from_status:string|null; to_status:string; created_at:string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       access_grants: {
         Row: {
           action: string

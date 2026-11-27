@@ -1,6 +1,10 @@
 import { useQuery,useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState,type FormEvent } from "react";
+import { ServiceArt,type ArtKind } from "@/components/ui/ServiceArt";
+import { MarketingStudio } from "@/components/workspace/MarketingStudio";
+import { OperatingTools } from "@/components/workspace/OperatingTools";
+import { BusinessTasks } from "@/components/workspace/BusinessTasks";
 import { DocumentStudio } from "@/components/workspace/DocumentStudio";
 import { BusinessAI } from "@/components/workspace/BusinessAI";
 import { Button } from "@/components/ui/button";
@@ -9,16 +13,29 @@ import type { Tables } from "@/integrations/supabase/types";
 import { WINGS,emptyRecord,recordPayload,RECORD_STATUSES,type Wing,type RecordForm } from "@/lib/business-records";
 import { useWorkspace } from "@/lib/workspace";
 
+const sections=[{key:"departments",label:"Department records",art:"civil"},{key:"tools",label:"Calculators",art:"tools"},{key:"tasks",label:"Tasks & approvals",art:"tasks"},{key:"documents",label:"Documents",art:"documents"},{key:"marketing",label:"Marketing plans",art:"marketing"}] as const;
+type ModuleSection=typeof sections[number]["key"];
+const wingArt:Record<Wing,ArtKind>={engineering:"civil",hr:"hr",legal:"legal",finance:"finance"};
 export const Route=createFileRoute("/_authenticated/workspace/modules")({
   head:()=>({meta:[{title:"Business ERP | Integra360"},{name:"robots",content:"noindex, nofollow"}]}),
-  component:BusinessERP,
+  validateSearch:(raw:Record<string,unknown>):{section?:ModuleSection;wing?:Wing}=>{
+    const section=sections.find(x=>x.key===raw["section"])?.key;
+    const wing=(Object.keys(WINGS) as Wing[]).find(x=>x===raw["wing"]);
+    return {...(section?{section}:{}),...(wing?{wing}:{})};
+  },
+  component:BusinessManagement,
 });
 const field="w-full rounded-md border border-border bg-background p-2 text-sm";
 const panel="space-y-3 rounded-xl border border-border p-4";
-function BusinessERP(){
+function BusinessManagement(){
+ const ws=useWorkspace(),search=Route.useSearch(),section=search.section??"departments",wing=search.wing??"engineering";
+ if(!ws.isOwner)return null;
+ return <div className="space-y-5"><header className="rounded-2xl border border-border bg-blueprint p-5"><p className="eyebrow">Your company · {ws.organizationName}</p><h1 className="mt-2 font-display text-4xl">Manage your business</h1><p className="mt-2 text-sm text-muted-foreground">Choose a work area. Drafts, estimates and records stay private. Review before use.</p></header><nav aria-label="Business tools" className="grid grid-cols-2 gap-2 xl:grid-cols-5">{sections.map(s=><Link key={s.key} to="/workspace/modules" search={{section:s.key,...(s.key==="departments"?{wing}:{})}} aria-current={section===s.key?"page":undefined} className={"flex min-h-20 items-center gap-2 rounded-xl border p-2 text-sm font-medium "+(section===s.key?"border-primary bg-accent":"border-border bg-card hover:border-primary")}><ServiceArt kind={s.art} className="size-10"/><span>{s.label}</span></Link>)}</nav>{section==="departments"?<DepartmentRecords key={wing} initialWing={wing}/>:section==="tools"?<OperatingTools key={ws.organizationId}/>:section==="tasks"?<BusinessTasks key={ws.organizationId}/>:section==="documents"?<DocumentStudio/>:<MarketingStudio/>}</div>;
+}
+function DepartmentRecords({initialWing}:{initialWing:Wing}){
   const ws=useWorkspace();
   const qc=useQueryClient();
-  const [wing,setWing]=useState<Wing>("engineering");
+  const [wing,setWing]=useState<Wing>(initialWing);
   const [form,setForm]=useState<RecordForm>(emptyRecord);
   const [editing,setEditing]=useState<string|null>(null);
   const [search,setSearch]=useState("");
@@ -71,10 +88,9 @@ function BusinessERP(){
   const {rows,projects}=records.data;
   const shown=rows.filter(row=>(!filter||row.status===filter)&&[row.title,row.reference,row.category,row.party].some(v=>(v??"").toLowerCase().includes(search.toLowerCase())));
   return <div className="space-y-5">
-    <header><p className="eyebrow">Founder workspace · ERP beta</p><h1 className="font-display text-3xl">Business management</h1><p className="text-muted-foreground">{ws.organizationName} · Private operational registers. These are manual records, not automated payroll, legal advice, accounting ledgers or live AI.</p></header>
-    <BusinessAI />
-    <DocumentStudio />
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{(Object.keys(WINGS) as Wing[]).map(w=><Button key={w} variant={wing===w?"default":"outline"} disabled={busy} onClick={()=>{setWing(w);reset();setFilter("");setSearch("");setMessage("");}}>{WINGS[w].label}</Button>)}</div>
+    <p className="text-sm text-muted-foreground">Private company records. These are manual registers, not automated payroll, legal advice or accounting ledgers.</p>
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{(Object.keys(WINGS) as Wing[]).map(w=><Button key={w} variant={wing===w?"default":"outline"} className="h-auto min-h-16 justify-start px-2 py-2" disabled={busy} onClick={()=>{setWing(w);reset();setFilter("");setSearch("");setMessage("");}}><ServiceArt kind={wingArt[w]} className="size-7"/><span className="whitespace-normal">{WINGS[w].label}</span></Button>)}</div>
+    <BusinessAI key={wing} fixedFeature={wing==="hr"?"hr_basic":wing==="legal"?"legal_readonly":wing} title={WINGS[wing].label+" AI assistant"} />
     <div className="grid grid-cols-3 gap-2">{RECORD_STATUSES.map(s=><div key={s} className="rounded-lg border border-border p-3"><p className="text-xs">{s.replace("_"," ")}</p><p className="text-xl font-semibold">{rows.filter(r=>r.status===s).length}</p></div>)}</div>
     <p className="text-xs text-muted-foreground">Counts cover the latest {rows.length} records (up to 500). No cross-currency totals.</p>
     <p role="status" aria-live="polite">{message}</p>

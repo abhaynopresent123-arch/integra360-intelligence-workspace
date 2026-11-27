@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { FounderAuthenticator } from "@/components/workspace/FounderAuthenticator";
+import { AiOperations } from "@/components/workspace/AiOperations";
 import { CommercialSettings } from "@/components/workspace/CommercialSettings";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +18,8 @@ const tools = [
   ["Finance","finance_records",["view","create","edit","delete"]],
   ["Projects","projects",["create","edit"]],
   ["Service enquiries","service_enquiries",["view","edit"]],
+  ["Assigned approved tasks","business_tasks",["view"]],
+  ["Civil AI (not live)","engineering_ai",["use"]],
   ["HR AI (not live)","hr_ai",["use"]],
   ["Legal AI (not live)","legal_ai",["use"]],
   ["Finance AI (not live)","finance_ai",["use"]],
@@ -69,6 +73,7 @@ function OwnerAccess() {
   return <div className="space-y-5">
     <header><p className="eyebrow">Founder command centre · Beta</p><h1 className="font-display text-3xl">Access control</h1><p className="text-muted-foreground">Manage the selected organisation: {org.name}. Changes are written to the database under owner-only policies.</p></header>
     <p role="status" aria-live="polite">{message}</p>
+    <FounderAuthenticator />
     <section className={panel}>
       <h2 className="font-semibold">Register a partner company</h2>
       <label className="block">Company name<input className={field} value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
@@ -105,6 +110,7 @@ function OwnerAccess() {
       <Button disabled={busy||!projectName.trim()||org.status!=="active"} onClick={()=>void act(()=>supabase.from("projects").insert({organization_id:org.id,name:projectName.trim(),created_by:ws.userId}),"Project created.")}>Create project</Button>
       {projects.map(p=><p key={p.id}>{p.name}</p>)}
     </section>
+    <div id="ai-operations" className="scroll-mt-6"><AiOperations /></div>
     <CommercialSettings />
     <section className={panel}>
       <h2 className="font-semibold">Recent audit events (all companies)</h2>

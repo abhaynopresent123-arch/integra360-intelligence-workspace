@@ -54,6 +54,25 @@ update public.user_roles set status='active' where user_id='10000000-0000-4000-8
 delete from public.access_grants where user_id='10000000-0000-4000-8000-000000000002';
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 do $$begin if exists(select 1 from public.tenders) then raise exception 'Revocation failed'; end if; end$$;
+-- Company capability profiles remain founder-only even with tender viewing permission.
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+insert into public.tender_capability_profiles(organization_id,profile) values ('20000000-0000-4000-8000-000000000001','{"equipment":"Test"}');
+insert into public.access_grants(organization_id,user_id,tool,action,granted_by) values ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','tenders','view',auth.uid());
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin
+ if exists(select 1 from public.tender_capability_profiles) then raise exception 'Private capability profile leaked'; end if;
+ update public.tender_capability_profiles set profile='{}';
+ if found then raise exception 'Partner profile edit allowed'; end if;
+ begin
+ insert into public.tender_capability_profiles(organization_id,profile) values ('20000000-0000-4000-8000-000000000002','{}');
+ raise exception 'Partner profile creation allowed';
+ exception when insufficient_privilege then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+delete from public.access_grants where user_id='10000000-0000-4000-8000-000000000002' and tool='tenders';
+do $$begin if (select count(*) from public.tender_capability_profiles)<>1 then raise exception 'Founder profile unavailable';end if;end$$;
+reset role;
+do $$begin if has_table_privilege('anon','public.tender_capability_profiles','SELECT') then raise exception 'Anonymous capability privilege';end if;end$$;
 -- Verify scoped business records, independently from tender access.
 reset role;
 insert into public.projects(id,organization_id,name,created_by) values
@@ -146,6 +165,12 @@ end$$;
 reset role;
 update public.ai_budget set monthly_paise=37,model='test-model',rate_ceiling_paise_per_million=10000 where id;
 set local role service_role;
+do $$begin
+ begin perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','test-model'); raise exception 'Locked gate permitted reservation'; exception when raise_exception then if sqlerrm<>'ai_release_locked' then raise;end if;end;
+end$$;
+reset role;
+update public.ai_release_gate set mode='single_test' where id;
+set local role service_role;
 do $$declare request_id uuid; begin
  begin
   perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000002','hr_basic','test-model');
@@ -166,6 +191,65 @@ do $$declare request_id uuid; begin
   if sqlerrm<>'monetary_cap_reached' then raise; end if;
  end;
 end$$;
+reset role;
+update public.ai_budget set monthly_paise=370 where id;
+set local role service_role;
+do $$begin
+ begin perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','test-model'); raise exception 'Second attempt accepted'; exception when raise_exception then if sqlerrm<>'single_test_already_attempted' then raise;end if;end;
+end$$;
+reset role;
+do $$begin
+ if not exists(select 1 from public.ai_release_gate where id and consumed and consumed_at is not null) then raise exception 'Attempt not consumed';end if;
+ if has_table_privilege('authenticated','public.ai_release_gate','UPDATE') or has_table_privilege('anon','public.ai_release_gate','SELECT') then raise exception 'Gate access leak';end if;
+end$$;
+-- Task approval tests: owner, exact saved content, transition history and outsider denial.
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+insert into public.business_tasks(id,organization_id,department,title,created_by) values ('50000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','engineering','Synthetic task',auth.uid());
+do $$begin
+ begin update public.business_tasks set status='approved',review_note='Test' where id='50000000-0000-4000-8000-000000000001';raise exception 'Skipped submission';exception when raise_exception then if sqlerrm<>'invalid_task_transition' then raise;end if;end;
+ update public.business_tasks set status='submitted' where id='50000000-0000-4000-8000-000000000001';
+ begin update public.business_tasks set status='approved' where id='50000000-0000-4000-8000-000000000001';raise exception 'Missing note accepted';exception when raise_exception then if sqlerrm<>'fresh_review_note_required' then raise;end if;end;
+ begin update public.business_tasks set title='Changed',status='approved',review_note='Test' where id='50000000-0000-4000-8000-000000000001';raise exception 'Changed submitted draft approved';exception when raise_exception then if sqlerrm<>'review_exact_saved_draft' then raise;end if;end;
+ update public.business_tasks set status='approved',review_note='Reviewed evidence' where id='50000000-0000-4000-8000-000000000001';
+ begin update public.business_tasks set title='Changed' where id='50000000-0000-4000-8000-000000000001';raise exception 'Approved content changed';exception when raise_exception then if sqlerrm<>'task_content_locked' then raise;end if;end;
+ update public.business_tasks set status='completed',review_note='Manual completion verified' where id='50000000-0000-4000-8000-000000000001';
+ if (select count(*) from public.business_task_events where task_id='50000000-0000-4000-8000-000000000001')<>4 then raise exception 'Missing history';end if;
+end$$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin
+ if exists(select 1 from public.business_tasks) or exists(select 1 from public.business_task_events) then raise exception 'Partner task data leaked';end if;
+ update public.business_tasks set status='cancelled';
+ if found then raise exception 'Partner update succeeded';end if;
+ begin insert into public.business_tasks(organization_id,department,title,created_by) values ('20000000-0000-4000-8000-000000000001','hr','Unauthorized',auth.uid());raise exception 'Partner task insert allowed';exception when raise_exception then if sqlerrm<>'founder_required' then raise;end if; when insufficient_privilege then null;end;
+end$$;
+reset role;
+do $$begin
+ if has_table_privilege('anon','public.business_tasks','SELECT') or has_table_privilege('authenticated','public.business_task_events','UPDATE') or has_table_privilege('authenticated','public.business_tasks','DELETE') then raise exception 'Task privileges too broad';end if;
+end$$;
+-- Partner assignment access only for the explicit approved task, with active grant.
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+insert into public.access_grants(organization_id,user_id,tool,action,granted_by) values ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','business_tasks','view',auth.uid());
+insert into public.business_tasks(id,organization_id,department,title,created_by,assigned_user_id) values ('50000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','hr','Assigned work',auth.uid(),'10000000-0000-4000-8000-000000000002');
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin if exists(select 1 from public.business_tasks) then raise exception 'Unapproved task leaked';end if;end$$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+update public.business_tasks set status='submitted' where id='50000000-0000-4000-8000-000000000002';
+update public.business_tasks set status='approved',review_note='Reviewed' where id='50000000-0000-4000-8000-000000000002';
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin
+ if (select count(*) from public.business_tasks)<>1 or not exists(select 1 from public.business_tasks where title='Assigned work') then raise exception 'Assignment isolation failed';end if;
+ update public.business_tasks set status='completed',review_note='Unauthorized';
+ if found then raise exception 'Partner approval allowed';end if;
+end$$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+delete from public.access_grants where user_id='10000000-0000-4000-8000-000000000002' and tool='business_tasks';
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin if exists(select 1 from public.business_tasks) then raise exception 'Revoked task access persisted';end if;end$$;
+reset role;
 -- Commercial beta: draft prices are owner-only and no API role can create payments.
 reset role;
 set local role authenticated;

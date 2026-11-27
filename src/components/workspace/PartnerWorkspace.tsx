@@ -1,9 +1,14 @@
 import { useQuery,useQueryClient } from "@tanstack/react-query";
 import { useState,type FormEvent } from "react";
+import { ServiceArt,type ArtKind } from "@/components/ui/ServiceArt";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { WINGS,emptyRecord,recordPayload,RECORD_STATUSES,type Wing,type RecordForm } from "@/lib/business-records";
+import { HelpChat } from "@/components/site/HelpChat";
+import { SectionAssistant } from "@/components/site/SectionAssistant";
+import { LiveTenderFeed } from "@/components/workspace/LiveTenderFeed";
+import { TenderSources } from "@/components/workspace/TenderSources";
 import { allowed,anyScope } from "@/lib/partner-access";
 import { SERVICE_TYPES } from "@/lib/service-enquiries";
 import { useWorkspace } from "@/lib/workspace";
@@ -11,6 +16,7 @@ import { useWorkspace } from "@/lib/workspace";
 const field="w-full rounded-md border border-border bg-background p-2 text-sm";
 const panel="space-y-3 rounded-xl border border-border p-4";
 type Tab=Wing|"tenders"|"services";
+const tabArt:Record<Tab,ArtKind>={engineering:"civil",hr:"hr",legal:"legal",finance:"finance",tenders:"tenders",services:"customers"};
 export function PartnerWorkspace(){
  const ws=useWorkspace(),qc=useQueryClient();
  const [tab,setTab]=useState<Tab>("hr");
@@ -31,9 +37,11 @@ export function PartnerWorkspace(){
   return {grants:g.data??[],projects:p.data??[]};
  }});
  const grants=access.data?.grants??[];
+ const taskAccess=access.isSuccess&&allowed(grants,"business_tasks","view");
+ const assigned=useQuery({queryKey:[...base,"assigned-tasks",access.dataUpdatedAt],enabled:taskAccess,staleTime:0,gcTime:0,queryFn:async()=>{const q=await supabase.from("business_tasks").select("id,title,department,description,source_reference,due_date,status,review_note").eq("organization_id",ws.organizationId).eq("assigned_user_id",ws.userId).in("status",["approved","completed"]).order("due_date",{ascending:true,nullsFirst:false}).limit(200);if(q.error)throw q.error;return q.data??[];}});
  const wing=tab==="services"||tab==="tenders"?null:tab;
  const tool=wing?wing+"_records":tab==="services"?"service_enquiries":"tenders";
- const canView=anyScope(grants,tool,"view");
+ const canView=tab==="tenders"?allowed(grants,tool,"view"):anyScope(grants,tool,"view");
  const key=[...base,"data",tab,access.dataUpdatedAt];
  const data=useQuery({queryKey:key,enabled:access.isSuccess&&canView,staleTime:0,gcTime:0,queryFn:async()=>{
   if(wing){
@@ -80,8 +88,12 @@ export function PartnerWorkspace(){
  const canSave=wing&&allowed(grants,tool,editing?"edit":"create",form.project_id||null)&&allowed(grants,tool,"view",form.project_id||null);
  return <div className="space-y-4">
   <header><p className="eyebrow">Partner workspace · Restricted beta</p><h1 className="font-display text-3xl">{ws.organizationName}</h1><p className="text-muted-foreground">Only records and actions granted by the owner are available. AI, exports and payments are not enabled for partners.</p></header>
-  <div className="flex flex-wrap gap-2">{tabs.map(t=>{const k=t==="services"?"service_enquiries":t==="tenders"?"tenders":t+"_records";return <Button key={t} variant={tab===t?"default":"outline"} disabled={busy||!anyScope(grants,k,"view")} onClick={()=>{setTab(t);reset();setMessage("");}}>{t==="services"?"Assigned services":t==="tenders"?"Tenders":WINGS[t].label}</Button>;})}</div>
+  <HelpChat scope="partner"/>
+  <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">{tabs.map(t=>{const k=t==="services"?"service_enquiries":t==="tenders"?"tenders":t+"_records";return <Button key={t} className="h-auto min-h-16 justify-start whitespace-normal px-2 py-2" variant={tab===t?"default":"outline"} disabled={busy||!(t==="tenders"?allowed(grants,k,"view"):anyScope(grants,k,"view"))} onClick={()=>{setTab(t);reset();setMessage("");}}><ServiceArt kind={tabArt[t]} className="size-9"/><span className="text-left">{t==="services"?"Assigned services":t==="tenders"?"Tenders":WINGS[t].label}</span></Button>;})}</div>
   <p role="status" aria-live="polite">{message}</p>
+  {taskAccess&&<details className={panel}><summary className="cursor-pointer font-semibold">My assigned approved tasks</summary><p className="text-xs">Read-only. Report completion to the founder using your agreed internal process; only the founder can approve or close tasks.</p>{assigned.isPending?<p>Loading tasks…</p>:assigned.isError?<p role="alert">Assigned work unavailable.</p>:assigned.data?.length?assigned.data.map(t=><article key={t.id} className="rounded border border-border p-3 space-y-1"><h3 className="font-medium">{t.title}</h3><p className="text-sm">{t.department} · {t.status} · {t.due_date??"No due date"}</p><p className="text-sm whitespace-pre-wrap break-words">{t.description}</p><p className="text-xs break-words">{t.source_reference}</p><p className="text-sm break-words">Review: {t.review_note}</p></article>):<p>No assigned approved work.</p>}</details>}
+  {wing&&canView&&<SectionAssistant key={wing} section={wing==="engineering"?"civil":wing}/> }
+  {tab==="tenders"&&allowed(grants,"tenders","view")&&<><LiveTenderFeed permitted /><details className="my-4"><summary className="cursor-pointer font-semibold">Other official procurement portals</summary><TenderSources /></details></>}
   {!canView?<p>No view permission for this section. Select another authorized section or contact the owner.</p>:data.isPending?<p>Loading permitted records…</p>:data.isError||!data.data?<p role="alert">Records unavailable. <Button variant="outline" onClick={()=>void data.refetch()}>Retry</Button></p>:<>
    {wing&&<>
     {(anyScope(grants,tool,"create")||editing)&&<form onSubmit={save} className={panel}>

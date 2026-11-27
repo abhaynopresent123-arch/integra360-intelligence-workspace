@@ -1,0 +1,63 @@
+name: Independent Cloudflare build
+on:
+  pull_request:
+    branches: [secure-beta-owner-console, independent-hosting-preparation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder_not_a_credential
+      INTEGRA_AI_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/build-independent.sh
+
+  staging-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: integra_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local-ci-only
+      PGDATABASE: integra_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create disposable Auth fixture and simulate broad default table grants
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f tests/security/auth-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -c 'alter default privileges in schema public grant all on tables to anon, authenticated, service_role;'
+      - name: Initialize fresh staging
+        run: psql -X -v ON_ERROR_STOP=1 -f scripts/new-supabase-staging-schema.sql
+      - name: Run existing owner and tenant policy regressions against staging
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/security/owner-access.sql
+      - name: Verify fresh founder provisioning
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -c "insert into auth.users(id,email,email_confirmed_at) values ('10000000-0000-4000-8000-000000000001','integra360.founder@gmail.com',now());"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/bind-staging-founder.sql
+          if psql -X -v ON_ERROR_STOP=1 -f scripts/bind-staging-founder.sql; then echo 'Rebinding must fail'; exit 1; fi

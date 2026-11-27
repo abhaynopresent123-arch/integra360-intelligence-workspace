@@ -101,11 +101,12 @@ function Contact() {
   return (
     <SiteLayout>
       <PageHero
-        eyebrow="Enquire"
-        title="Tell us what you are working on"
-        intro="Use the form below. Send a business enquiry or request workers and physical services. No account or payment is required to enquire."
+        art="customers"
+        eyebrow="Contact us"
+        title="Tell us what help you need"
+        intro="Use the form below to ask for business help, workers or construction services. You do not need to register or pay to send an enquiry."
       />
-      <section className="mx-auto max-w-2xl px-5 pt-8"><div className="grid gap-3 sm:grid-cols-2"><a href="#general-enquiry" className="rounded-lg border border-border p-4 font-semibold">Business / consultancy enquiry</a><a href="#physical-services" className="rounded-lg border border-border p-4 font-semibold">Manpower / construction request</a></div><p className="mt-4 text-sm text-muted-foreground">Prefer to speak directly? <a className="underline" href="tel:+918210650120">Call +91 8210650120</a> or <a className="underline" href="mailto:abhaynopresent123@gmail.com">send an email</a>.</p></section>
+      <section className="mx-auto max-w-2xl px-5 pt-8"><div className="grid gap-3 sm:grid-cols-2"><a href="#general-enquiry" className="rounded-lg border border-border p-4 font-semibold">Ask for business help</a><a href="#physical-services" className="rounded-lg border border-border p-4 font-semibold">Request workers or construction help</a></div><p className="mt-4 text-sm text-muted-foreground">Prefer to speak directly? <a className="underline" href="tel:+918210650120">Call +91 8210650120</a> or <a className="underline" href="mailto:abhaynopresent123@gmail.com">send an email</a>.</p></section>
       <section id="general-enquiry" className="scroll-mt-24 mx-auto max-w-2xl px-5 py-10"><h2 className="font-display text-3xl mb-4">Business enquiry</h2>
         {sent ? (
           <div role="status" className="rounded-xl border border-primary/40 bg-card p-8 text-center shadow-card">
@@ -129,13 +130,13 @@ function Contact() {
             </div>
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <Label htmlFor="organisation">Organisation (optional)</Label>
+                <Label htmlFor="organisation">Company / firm name (optional)</Label>
                 <input id="organisation" name="organisation" autoComplete="organization" maxLength={200} className="field mt-2" />
               </div>
               <div>
-                <Label htmlFor="division">Division</Label>
+                <Label htmlFor="division">Service needed</Label>
                 <select id="division" name="division" defaultValue={division ?? "general"} className="field mt-2">
-                  <option value="general">Not sure / general</option>
+                  <option value="general">Not sure — please guide me</option>
                   {DIVISIONS.map((d) => (
                     <option key={d.slug} value={d.slug}>
                       {d.name}
@@ -146,7 +147,7 @@ function Contact() {
             </div>
             <div>
               <Label htmlFor="message">How can we help?</Label>
-              <textarea id="message" name="message" required rows={6} maxLength={4000} placeholder="Describe your goal, location, scope and preferred timeline." className="field mt-2 h-auto py-2.5" {...aria("message")} />
+              <textarea id="message" name="message" required rows={6} maxLength={4000} placeholder="Tell us what work you need, the location and when you need it." className="field mt-2 h-auto py-2.5" {...aria("message")} />
               {err("message")}
             </div>
             <div className="hidden" aria-hidden="true">

@@ -1,7 +1,7 @@
 name: Secure beta checks
 on:
   pull_request:
-    branches: [main, secure-beta-owner-console]
+    branches: [main, secure-beta-owner-console, independent-hosting-preparation]
   workflow_dispatch:
 permissions:
   contents: read

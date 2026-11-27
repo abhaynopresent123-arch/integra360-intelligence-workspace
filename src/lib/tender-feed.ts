@@ -7,7 +7,7 @@ export const FEED_SECTORS={
  engineering:{label:"Engineering consultancy",query:"classification-cpv=713*"},
 } as const;
 export type FeedSector=keyof typeof FEED_SECTORS;
-export const FeedInput=z.object({sector:z.enum(["construction","tunnels","hydro","staffing","engineering"])});
+export const FeedInput=z.object({organizationId:z.string().uuid(),sector:z.enum(["construction","tunnels","hydro","staffing","engineering"])}).strict();
 export type FeedNotice={id:string;title:string;buyer:string|null;country:string|null;publicationDate:string|null;deadlineDates:string[];url:string};
 const object=(v:unknown):Record<string,unknown>|null=>v!==null&&typeof v==="object"&&!Array.isArray(v)?v as Record<string,unknown>:null;
 function strings(v:unknown):string[]{

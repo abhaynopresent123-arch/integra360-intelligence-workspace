@@ -23,8 +23,11 @@ export const searchTenderFeed=createServerFn({method:"POST"})
  .middleware([requireSupabaseAuth])
  .inputValidator((input:unknown)=>FeedInput.parse(input))
  .handler(async({data,context})=>{
-  const owner=await context.supabase.rpc("is_platform_owner");
-  if(owner.error||!owner.data)return {ok:false as const,message:"Founder access required."};
+  // The existing company-wide tender view grant controls discovery too.
+  // Caller-supplied organisation IDs never confer membership or authority.
+  const live=await context.supabase.rpc("session_is_live");
+  const access=await context.supabase.rpc("has_access",{_org_id:data.organizationId,_tool:"tenders",_action:"view"});
+  if(live.error||live.data!==true||access.error||access.data!==true)return {ok:false as const,message:"Active founder or authorized tender viewer access required."};
   try{const result=await load(data.sector);return {ok:true as const,...result};}
   catch{return {ok:false as const,message:"The official TED feed could not be loaded. Open the source portal or retry later."};}
  });
