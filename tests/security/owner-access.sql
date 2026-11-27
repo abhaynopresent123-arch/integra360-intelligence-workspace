@@ -54,6 +54,25 @@ update public.user_roles set status='active' where user_id='10000000-0000-4000-8
 delete from public.access_grants where user_id='10000000-0000-4000-8000-000000000002';
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 do $$begin if exists(select 1 from public.tenders) then raise exception 'Revocation failed'; end if; end$$;
+-- Company capability profiles remain founder-only even with tender viewing permission.
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+insert into public.tender_capability_profiles(organization_id,profile) values ('20000000-0000-4000-8000-000000000001','{"equipment":"Test"}');
+insert into public.access_grants(organization_id,user_id,tool,action,granted_by) values ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','tenders','view',auth.uid());
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin
+ if exists(select 1 from public.tender_capability_profiles) then raise exception 'Private capability profile leaked'; end if;
+ update public.tender_capability_profiles set profile='{}';
+ if found then raise exception 'Partner profile edit allowed'; end if;
+ begin
+ insert into public.tender_capability_profiles(organization_id,profile) values ('20000000-0000-4000-8000-000000000002','{}');
+ raise exception 'Partner profile creation allowed';
+ exception when insufficient_privilege then null;end;
+end$$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+delete from public.access_grants where user_id='10000000-0000-4000-8000-000000000002' and tool='tenders';
+do $$begin if (select count(*) from public.tender_capability_profiles)<>1 then raise exception 'Founder profile unavailable';end if;end$$;
+reset role;
+do $$begin if has_table_privilege('anon','public.tender_capability_profiles','SELECT') then raise exception 'Anonymous capability privilege';end if;end$$;
 -- Verify scoped business records, independently from tender access.
 reset role;
 insert into public.projects(id,organization_id,name,created_by) values
