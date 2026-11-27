@@ -1,4 +1,6 @@
+import { publicCanonical } from "@/lib/public-seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { PageHero, SiteLayout } from "@/components/site/SiteLayout";
@@ -6,6 +8,7 @@ import { DIVISIONS } from "@/lib/divisions";
 
 export const Route = createFileRoute("/services/")({
   head: () => ({
+    links: [{ rel: "canonical", href: publicCanonical("/services") }],
     meta: [
       { title: "Divisions | Integra360 Consulting & Intelligence" },
       {
@@ -18,6 +21,7 @@ export const Route = createFileRoute("/services/")({
         content: "Civil, Finance, HR, Legal, AI and Academy: six divisions working as one.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicCanonical("/services") },
       { name: "twitter:card", content: "summary" },
     ],
   }),
@@ -25,16 +29,19 @@ export const Route = createFileRoute("/services/")({
 });
 
 function Services() {
+  const [query,setQuery]=useState("");
+  const shown=DIVISIONS.filter(d=>[d.name,d.short,d.summary,...d.focus].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <SiteLayout>
       <PageHero
         eyebrow="Divisions"
-        title="Six divisions, one team"
-        intro="Each division can be engaged on its own. Most work draws on more than one."
+        title="Find the right service"
+        intro="Explore our services for individuals, companies, contractors and public agencies. Tell us your requirements before any work is agreed."
       />
       <section className="mx-auto max-w-6xl px-5 py-16">
+        <label className="block max-w-xl font-medium">Search services<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try manpower, tender, payroll or contract" className="field mt-2 w-full"/></label><p className="my-4 text-sm text-muted-foreground" aria-live="polite">{shown.length} matching divisions</p>{shown.length===0&&<p className="mb-4">No match. <Link to="/contact" className="text-primary underline">Tell us what you need</Link> or clear your search.</p>}
         <ul className="divide-y divide-border border-y border-border">
-          {DIVISIONS.map((d, i) => (
+          {shown.map((d, i) => (
             <li key={d.slug}>
               <Link
                 to="/services/$slug"

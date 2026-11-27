@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { sessionQuery } from "@/lib/session";
 
 const NAV = [
-  { to: "/services", label: "Divisions" },
+  { to: "/services", label: "Services" },
   { to: "/about", label: "About" },
-  { to: "/contact", label: "Enquire" },
+  { to: "/contact", label: "Contact" },
 ] as const;
 
 function WorkspaceButton({ onClick }: { onClick?: () => void }) {
@@ -45,7 +45,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           <Link to="/" aria-label="Integra360 home">
             <Logo />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-5 lg:flex">
             {NAV.map((item) => (
               <Link
                 key={item.to}
@@ -56,12 +56,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 {item.label}
               </Link>
             ))}
+            <a href="/#free-tools" className="text-sm text-muted-foreground hover:text-foreground">Free tools</a>
             <WorkspaceButton />
           </nav>
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -71,7 +72,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           </Button>
         </div>
         {open && (
-          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border/70 px-5 py-4 md:hidden">
+          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border/70 px-5 py-4 lg:hidden">
             <ul className="flex flex-col gap-1">
               {NAV.map((item) => (
                 <li key={item.to}>
@@ -84,6 +85,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   </Link>
                 </li>
               ))}
+              <li><a href="/#free-tools" onClick={()=>setOpen(false)} className="block rounded-md px-2 py-3 text-base text-muted-foreground">Free tools</a></li>
               <li className="pt-3">
                 <WorkspaceButton onClick={() => setOpen(false)} />
               </li>
@@ -103,10 +105,12 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <p className="mt-4 max-w-xs font-display text-xl italic text-muted-foreground">
               Integrated Expertise. Infinite Possibilities.
             </p>
+            <address className="mt-4 not-italic text-sm text-muted-foreground space-y-1"><p>Operated by Ranjeet Consultancy</p><p>Panchwati nagar, Rajgir Nalanda 803116, India</p><p><a className="break-all hover:underline" href="mailto:abhaynopresent123@gmail.com">abhaynopresent123@gmail.com</a></p><p><a href="tel:+918210650120" className="hover:underline">+91 8210650120</a></p></address>
           </div>
           <div>
             <h2 className="eyebrow">Explore</h2>
             <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+              <li><a href="/#free-tools" className="hover:text-foreground">Free tools</a></li>
               {NAV.map((item) => (
                 <li key={item.to}>
                   <Link to={item.to} className="hover:text-foreground">
@@ -125,6 +129,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 </Link>
               </li>
               <li>Access is by invitation only.</li>
+              <li><a href="/about#privacy" className="hover:text-foreground">Privacy notice</a></li>
+              <li><a href="/about#terms" className="hover:text-foreground">Website terms</a></li>
             </ul>
           </div>
         </div>

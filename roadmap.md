@@ -2,6 +2,7 @@
 
 ## Done
 - [x] Tender CSV import: upload, column mapping, row check, save; matching rows update the existing tender. Checked in the preview as a temporary test user.
+- [x] Agent integrations: read-only tender tools for external assistants (sign-in required, caller's own permissions) plus list/filter tools on the tenders page. Not live until published. Not tested with a real assistant or signed-in approval.
 
 ## Secure beta (requested 26 Nov 2026) — security and owner access first; never publish, purchase, simulate features or claim tests not run
 

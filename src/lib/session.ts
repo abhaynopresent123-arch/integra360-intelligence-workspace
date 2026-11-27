@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 /** Signed-in email for showing the right header button. Never used for access decisions. */
 export const sessionQuery = queryOptions({
@@ -14,6 +15,6 @@ export const sessionQuery = queryOptions({
 
 /** Only allow same-site paths as post-login destinations. */
 export function safeRedirectPath(value: string | undefined): string | null {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
-  return value;
+  const path = oauthReturnPath(value);
+  return path === "/" ? null : path;
 }

@@ -141,6 +141,74 @@ export type Database = {
         }
         Relationships: []
       }
+      commercial_orders: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          currency: string
+          id: string
+          paid_at: string | null
+          provider: string | null
+          provider_order_id: string | null
+          provider_payment_id: string | null
+          service_code: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          currency: string
+          id?: string
+          paid_at?: string | null
+          provider?: string | null
+          provider_order_id?: string | null
+          provider_payment_id?: string | null
+          service_code: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          paid_at?: string | null
+          provider?: string | null
+          provider_order_id?: string | null
+          provider_payment_id?: string | null
+          service_code?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commercial_orders_service_code_fkey"
+            columns: ["service_code"]
+            isOneToOne: false
+            referencedRelation: "service_catalogue"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      commercial_settings: {
+        Row: {
+          checkout_enabled: boolean
+          id: boolean
+          registration_enabled: boolean
+        }
+        Insert: {
+          checkout_enabled?: boolean
+          id?: boolean
+          registration_enabled?: boolean
+        }
+        Update: {
+          checkout_enabled?: boolean
+          id?: boolean
+          registration_enabled?: boolean
+        }
+        Relationships: []
+      }
       enquiries: {
         Row: {
           created_at: string
@@ -421,6 +489,33 @@ export type Database = {
           },
         ]
       }
+      service_catalogue: {
+        Row: {
+          code: string
+          cost_minor: number | null
+          currency: string
+          label: string
+          price_minor: number | null
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          cost_minor?: number | null
+          currency?: string
+          label: string
+          price_minor?: number | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          cost_minor?: number | null
+          currency?: string
+          label?: string
+          price_minor?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       service_enquiries: {
         Row: {
           assigned_at: string | null
@@ -630,7 +725,23 @@ export type Database = {
         }
         Returns: undefined
       }
+      ai_complete_server: {
+        Args: {
+          _id: string
+          _input_tokens: number
+          _ok: boolean
+          _output_tokens: number
+          _user_id: string
+        }
+        Returns: undefined
+      }
       ai_reserve: { Args: { _feature: string }; Returns: string }
+      ai_reserve_budget: { Args: { _user_id: string; _feature: string; _model: string }; Returns: string }
+      ai_budget_status: { Args: { _model: string }; Returns: Json }
+      ai_reserve_server: {
+        Args: { _feature: string; _user_id: string }
+        Returns: string
+      }
       bootstrap_session: { Args: never; Returns: undefined }
       current_user_is_member: { Args: { _org_id: string }; Returns: boolean }
       current_user_shares_org: { Args: { _other: string }; Returns: boolean }
@@ -643,6 +754,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      individual_verification: { Args: never; Returns: Json }
       is_platform_owner: { Args: never; Returns: boolean }
       revoke_user_sessions: {
         Args: { _reason?: string; _user_id: string }

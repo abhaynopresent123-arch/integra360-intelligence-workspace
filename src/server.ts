@@ -50,6 +50,17 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // External assistant connections have not passed live OAuth/tenant acceptance.
+      // Keep their endpoints closed during the enquiry-only public release.
+      const path = new URL(request.url).pathname.replace(/\/+$/, "");
+      if (path === "/mcp" || path.startsWith("/mcp/") ||
+          path === "/.well-known/oauth-protected-resource" ||
+          path.startsWith("/.well-known/oauth-protected-resource/") ||
+          path === "/.lovable/oauth/consent" || path.startsWith("/.lovable/oauth/consent/")) {
+        return new Response("External assistant connections are not available during the initial public launch.", {
+          status: 503, headers: {"content-type":"text/plain; charset=utf-8","cache-control":"no-store"},
+        });
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

@@ -1,3 +1,4 @@
+import { publicCanonical } from "@/lib/public-seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -5,6 +6,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { PageHero, SiteLayout } from "@/components/site/SiteLayout";
+import { ServiceRequest } from "@/components/site/ServiceRequest";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +18,7 @@ export const Route = createFileRoute("/contact")({
     return typeof d === "string" && (DIVISION_SLUGS as string[]).includes(d) ? { division: d } : {};
   },
   head: () => ({
+    links: [{ rel: "canonical", href: publicCanonical("/contact") }],
     meta: [
       { title: "Make an enquiry | Integra360 Consulting & Intelligence" },
       {
@@ -25,6 +28,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:title", content: "Make an enquiry | Integra360" },
       { property: "og:description", content: "Tell us what you are working on and which division you need." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicCanonical("/contact") },
       { name: "twitter:card", content: "summary" },
     ],
   }),
@@ -47,12 +51,14 @@ function Contact() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if(busy)return;
     const form = new FormData(e.currentTarget);
     // Hidden field that real visitors never fill in.
     if (String(form.get("website") ?? "") !== "") {
       setSent(true);
       return;
     }
+    if (form.get("contact_consent") !== "yes") { toast.error("Please confirm that we may use your details to respond."); return; }
     const parsed = EnquirySchema.safeParse({
       name: form.get("name"),
       email: form.get("email"),
@@ -97,14 +103,15 @@ function Contact() {
       <PageHero
         eyebrow="Enquire"
         title="Tell us what you are working on"
-        intro="Use the form below. Your message is stored privately and is only visible to the Integra360 administrators."
+        intro="Use the form below. Send a business enquiry or request workers and physical services. No account or payment is required to enquire."
       />
-      <section className="mx-auto max-w-2xl px-5 py-16">
+      <section className="mx-auto max-w-2xl px-5 pt-8"><div className="grid gap-3 sm:grid-cols-2"><a href="#general-enquiry" className="rounded-lg border border-border p-4 font-semibold">Business / consultancy enquiry</a><a href="#physical-services" className="rounded-lg border border-border p-4 font-semibold">Manpower / construction request</a></div><p className="mt-4 text-sm text-muted-foreground">Prefer to speak directly? <a className="underline" href="tel:+918210650120">Call +91 8210650120</a> or <a className="underline" href="mailto:abhaynopresent123@gmail.com">send an email</a>.</p></section>
+      <section id="general-enquiry" className="scroll-mt-24 mx-auto max-w-2xl px-5 py-10"><h2 className="font-display text-3xl mb-4">Business enquiry</h2>
         {sent ? (
           <div role="status" className="rounded-xl border border-primary/40 bg-card p-8 text-center shadow-card">
             <CheckCircle2 className="mx-auto size-10 text-primary" aria-hidden="true" />
             <h2 className="mt-4 font-display text-3xl">Enquiry received</h2>
-            <p className="mt-2 text-muted-foreground">Thank you. Your message has been recorded.</p>
+            <p className="mt-2 text-muted-foreground">Thank you. Your message has been recorded for review. This is not a booking or contract.</p><Button className="mt-4" variant="outline" onClick={()=>setSent(false)}>Send another enquiry</Button>
           </div>
         ) : (
           <form onSubmit={onSubmit} noValidate className="space-y-6 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
@@ -139,19 +146,22 @@ function Contact() {
             </div>
             <div>
               <Label htmlFor="message">How can we help?</Label>
-              <textarea id="message" name="message" required rows={6} maxLength={4000} className="field mt-2 h-auto py-2.5" {...aria("message")} />
+              <textarea id="message" name="message" required rows={6} maxLength={4000} placeholder="Describe your goal, location, scope and preferred timeline." className="field mt-2 h-auto py-2.5" {...aria("message")} />
               {err("message")}
             </div>
             <div className="hidden" aria-hidden="true">
               <label htmlFor="website">Website</label>
               <input id="website" name="website" tabIndex={-1} autoComplete="off" />
             </div>
+            <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="contact_consent" value="yes" required/>I agree that Integra360 may store and use my contact details and message to respond to this enquiry. Do not include confidential documents, identity numbers, banking information or sensitive worker details.</label>
+            <p className="text-xs text-muted-foreground">Read our <a href="/about#privacy" className="underline">privacy notice</a> and <a href="/about#terms" className="underline">website terms</a>.</p>
             <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">
               {busy ? "Sending…" : "Send enquiry"}
             </Button>
           </form>
         )}
       </section>
+      <ServiceRequest />
     </SiteLayout>
   );
 }

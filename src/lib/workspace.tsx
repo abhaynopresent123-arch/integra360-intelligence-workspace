@@ -10,6 +10,7 @@ export interface Workspace {
   organizationId: string;
   organizationName: string;
   role: Role;
+  isOwner?: boolean;
 }
 
 export interface Member {
@@ -25,33 +26,38 @@ export interface Member {
  */
 export const workspaceQuery = queryOptions({
   queryKey: ["workspace"],
-  staleTime: 5 * 60_000,
-  queryFn: async (): Promise<{ email: string; workspace: Workspace | null }> => {
+  staleTime: 0,
+  refetchInterval: 15000,
+  refetchOnWindowFocus: true,
+  queryFn: async (): Promise<{ email: string; workspace: Workspace | null; ownerOrganizations?: { id: string; name: string }[] }> => {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) throw new Error("You are not signed in");
-    // Creates the profile and accepts any pending invitation for this email.
+    const live = await supabase.rpc("session_is_live");
+    if (live.error || !live.data) throw new Error("Session is no longer authorized");
+    // Creates the profile; never confers a role or grants access.
     const { error: bootstrapError } = await supabase.rpc("bootstrap_session");
     if (bootstrapError) throw bootstrapError;
-    const { data, error } = await supabase
-      .from("user_roles")
-      .select("role, organization_id, organizations(name)")
-      .eq("user_id", auth.user.id)
-      .order("created_at")
-      .limit(1);
-    if (error) throw error;
-    const row = data[0];
-    const email = auth.user.email ?? "";
-    if (!row) return { email, workspace: null };
-    return {
-      email,
-      workspace: {
-        userId: auth.user.id,
-        email,
-        organizationId: row.organization_id,
-        organizationName: row.organizations?.name ?? "Organisation",
-        role: row.role,
-      },
-    };
+    const { data: owner, error: ownerError } = await supabase.rpc("is_platform_owner");
+    if (ownerError) throw ownerError;
+    if (owner) {
+      const { data: orgs, error: orgError } = await supabase.from("organizations")
+        .select("id,name,kind,status").order("name");
+      if (orgError) throw orgError;
+      const active = orgs.filter((org) => org.status === "active");
+      const org = active.find((item) => item.kind === "owner");
+      if (!org) throw new Error("Owner workspace is not configured");
+      return { email: auth.user.email ?? "", ownerOrganizations: orgs.map(({id,name}) => ({id,name})),
+        workspace: {userId:auth.user.id,email:auth.user.email ?? "",organizationId:org.id,organizationName:org.name,role:"admin",isOwner:true} };
+    }
+    const memberships=await supabase.from("user_roles").select("organization_id,role,status").eq("user_id",auth.user.id).eq("status","active");
+    if(memberships.error)throw memberships.error;
+    const orgs=await supabase.from("organizations").select("id,name,kind,status").eq("status","active").eq("kind","partner").order("name");
+    if(orgs.error)throw orgs.error;
+    const allowed=(orgs.data??[]).filter(o=>memberships.data?.some(m=>m.organization_id===o.id));
+    const first=allowed[0];
+    if(!first)return {email:auth.user.email??"",workspace:null};
+    return {email:auth.user.email??"",ownerOrganizations:allowed.map(({id,name})=>({id,name})),workspace:{userId:auth.user.id,email:auth.user.email??"",organizationId:first.id,organizationName:first.name,role:"partner",isOwner:false}};
+
   },
 });
 
