@@ -187,6 +187,25 @@ do $$begin
   raise exception 'Premature service order creation permitted';
  exception when insufficient_privilege then null; end;
 end$$;
+-- Public intake caps cannot be bypassed using caller-supplied timestamps.
+reset role;
+set local role anon;
+insert into public.enquiries(name,email,division,message,created_at)
+select 'Launch test','launch-test@example.invalid','general','Synthetic test enquiry',now()-interval '7 days' from generate_series(1,3);
+do $$begin
+ begin
+  insert into public.enquiries(name,email,division,message,created_at) values('Launch test','LAUNCH-TEST@example.invalid','general','Synthetic test enquiry',now()-interval '7 days');
+  raise exception 'Intake cap bypassed';
+ exception when raise_exception then
+  if sqlerrm<>'Intake temporarily limited' then raise; end if;
+ end;
+ begin
+  insert into public.service_enquiries(name,phone,location,service_type,details) values('Test','-------','Test site','manual_labour','Synthetic test enquiry');
+  raise exception 'Invalid phone accepted';
+ exception when raise_exception then
+  if sqlerrm<>'Invalid phone' then raise; end if;
+ end;
+end$$;
 reset role;
 rollback;
 \echo Owner authorization regression checks passed.
