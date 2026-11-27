@@ -149,6 +149,7 @@ function Contact() {
               <input id="website" name="website" tabIndex={-1} autoComplete="off" />
             </div>
             <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="contact_consent" value="yes" required/>I agree that Integra360 may store and use my contact details and message to respond to this enquiry. Do not include confidential documents, identity numbers, banking information or sensitive worker details.</label>
+            <p className="text-xs text-muted-foreground">Read our <a href="/about#privacy" className="underline">privacy notice</a> and <a href="/about#terms" className="underline">website terms</a>.</p>
             <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">
               {busy ? "Sending…" : "Send enquiry"}
             </Button>
