@@ -1,3 +1,4 @@
+import { publicCanonical } from "@/lib/public-seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Check } from "lucide-react";
 
@@ -18,12 +19,14 @@ export const Route = createFileRoute("/services/$slug")({
     }
     const title = `${d.name} division | Integra360 Consulting & Intelligence`;
     return {
+      links: [{ rel: "canonical", href: publicCanonical(`/services/${d.slug}`) }],
       meta: [
         { title },
         { name: "description", content: d.summary.slice(0, 155) },
         { property: "og:title", content: title },
         { property: "og:description", content: d.short },
         { property: "og:type", content: "website" },
+        { property: "og:url", content: publicCanonical(`/services/${d.slug}`) },
         { name: "twitter:card", content: "summary" },
       ],
     };
