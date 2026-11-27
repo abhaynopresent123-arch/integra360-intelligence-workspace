@@ -736,6 +736,8 @@ export type Database = {
         Returns: undefined
       }
       ai_reserve: { Args: { _feature: string }; Returns: string }
+      ai_reserve_budget: { Args: { _user_id: string; _feature: string; _model: string }; Returns: string }
+      ai_budget_status: { Args: { _model: string }; Returns: Json }
       ai_reserve_server: {
         Args: { _feature: string; _user_id: string }
         Returns: string
