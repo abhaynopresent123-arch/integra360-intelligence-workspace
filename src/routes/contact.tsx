@@ -101,6 +101,7 @@ function Contact() {
   return (
     <SiteLayout>
       <PageHero
+        art="customers"
         eyebrow="Contact us"
         title="Tell us what help you need"
         intro="Use the form below to ask for business help, workers or construction services. You do not need to register or pay to send an enquiry."
