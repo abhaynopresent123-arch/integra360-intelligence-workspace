@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { ClipboardList, FlaskConical, Inbox, LayoutDashboard, Layers, LogOut, Users } from "lucide-react";
 
+import { AuthenticatorGate } from "@/components/workspace/AuthenticatorGate";
 import { IndividualStatus } from "@/components/workspace/IndividualStatus";
 import { PartnerWorkspace } from "@/components/workspace/PartnerWorkspace";
 import { Logo } from "@/components/site/Logo";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/workspace")({
   head: () => ({
     meta: [{ title: "Workspace | Integra360" }, { name: "robots", content: "noindex, nofollow" }],
   }),
-  component: WorkspaceLayout,
+  component: ProtectedWorkspace,
 });
 
 const NAV = [
@@ -26,6 +27,8 @@ const NAV = [
   { to: "/workspace/enquiries", label: "Customer enquiries", icon: Inbox, exact: false, adminOnly: true },
   { to: "/workspace/modules", label: "Business tools", icon: Layers, exact: false, adminOnly: false },
 ] as const;
+
+function ProtectedWorkspace(){return <AuthenticatorGate><WorkspaceLayout/></AuthenticatorGate>;}
 
 function WorkspaceLayout() {
   const queryClient = useQueryClient();
