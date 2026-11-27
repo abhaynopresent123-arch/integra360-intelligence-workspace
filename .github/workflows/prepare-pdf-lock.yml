@@ -1,0 +1,22 @@
+name: Prepare pinned PDF parser lock
+on:
+  pull_request:
+    branches: [independent-hosting-preparation]
+    paths: ['.github/workflows/prepare-pdf-lock.yml']
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - name: Resolve pinned dependency without lifecycle scripts
+        run: bun add --exact --ignore-scripts pdfjs-dist@6.5.438
+      - name: Show dependency-only diff for review
+        run: git diff --no-color -- package.json bun.lock
