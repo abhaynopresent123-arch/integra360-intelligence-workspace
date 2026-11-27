@@ -17,6 +17,7 @@ const tiles:readonly Tile[]=[
  {name:"Customer enquiries",detail:"Review requests and plan follow-up",art:"customers",to:"/workspace/enquiries"},
  {name:"Marketing plans",detail:"Content drafts and advertising planning",art:"marketing",to:"/workspace/modules",section:"marketing"},
  {name:"AI settings",detail:"Check AI status and spending limits",art:"ai",to:"/workspace/team",hash:"ai-operations"},
+ {name:"Login security",detail:"Set up an authenticator app",art:"access",to:"/workspace/team",hash:"login-security"},
  {name:"People & permissions",detail:"Manage companies, access and projects",art:"access",to:"/workspace/team"},
  {name:"Learn by example",detail:"Explore the existing tender examples",art:"academy",to:"/workspace/examples"}
 ];
