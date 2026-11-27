@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, LockKeyhole } from "lucide-react";
 
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { HindiHelp } from "@/components/site/HindiHelp";
 import { PublicTools } from "@/components/site/PublicTools";
 import { Button } from "@/components/ui/button";
 import { DIVISIONS } from "@/lib/divisions";
@@ -113,6 +114,7 @@ function Index() {
         </div>
       </section>
 
+      <HindiHelp />
       <section className="mx-auto max-w-6xl px-5 py-20" aria-labelledby="divisions-heading">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -134,7 +136,7 @@ function Index() {
                 className="group flex h-full flex-col p-7 transition-colors hover:bg-card"
               >
                 <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
-                <span className="mt-6 flex items-center justify-between font-display text-3xl">
+                <span className="mt-6 flex items-center justify-between gap-2 font-display text-2xl">
                   {d.name}
                   <ArrowUpRight className="size-5 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                 </span>
@@ -177,7 +179,7 @@ function Index() {
           <div className="flex flex-col items-start justify-center gap-3 md:items-end">
             <Button asChild variant="outline" size="lg">
               <Link to="/auth">
-                <LockKeyhole /> Partner sign in
+                <LockKeyhole /> Owner / partner login
               </Link>
             </Button>
             <p className="text-sm text-muted-foreground">Access is by invitation only.</p>
