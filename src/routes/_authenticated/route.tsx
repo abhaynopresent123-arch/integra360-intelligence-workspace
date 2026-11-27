@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 // the browser. This protects the pages; the data itself is protected by database rules.
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: async ({ location }) => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) {
