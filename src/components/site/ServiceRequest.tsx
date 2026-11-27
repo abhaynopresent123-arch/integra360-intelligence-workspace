@@ -20,7 +20,7 @@ export function ServiceRequest(){
     }catch(e){setError(e instanceof Error?e.message:"Unable to send request.");}
     finally{setBusy(false);}
   }
-  return <section className="mx-auto max-w-2xl px-5 pb-16" id="physical-services">
+  return <section className="scroll-mt-24 mx-auto max-w-2xl px-5 pb-16" id="physical-services">
     <h2 className="mb-3 font-display text-3xl">Request manpower or physical services</h2>
     <p className="mb-6 text-muted-foreground">Individuals, companies and government agencies can enquire about labour, construction support, site staffing and other outsourced works. Submission is not a quotation, booking or contract award.</p>
     {sent?<div role="status" className="rounded-xl border border-primary p-6">Your service request has been received for review. <Button variant="outline" onClick={()=>setSent(false)}>Send another request</Button></div>:
