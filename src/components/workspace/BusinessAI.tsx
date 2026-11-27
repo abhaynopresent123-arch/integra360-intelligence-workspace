@@ -10,7 +10,7 @@ export function BusinessAI(){
  const ask=useServerFn(askBusinessAI);
  const getStatus=useServerFn(getAiIntegrationStatus);
  const status=useQuery({queryKey:["ai-beta-status",ws.userId],queryFn:()=>getStatus(),enabled:ws.isOwner===true,staleTime:0});
- const [feature,setFeature]=useState<AiFeature>("hr_basic");
+ const [feature,setFeature]=useState<AiFeature>("engineering");
  const [prompt,setPrompt]=useState("");
  const [answer,setAnswer]=useState("");
  const [message,setMessage]=useState("");
@@ -26,12 +26,13 @@ export function BusinessAI(){
    if(result.ok){setAnswer(result.answer);if(result.partial)setMessage("The response may be incomplete.");}
    else setMessage(result.message);
   }catch{setMessage("AI request failed. Please retry later.");}
-  finally{setBusy(false);}
+  finally{setBusy(false);void status.refetch();}
  }
  if(!ws.isOwner)return null;
  return <section className="space-y-3 rounded-xl border border-border p-4">
   <h2 className="font-display text-2xl">Business AI · Founder beta</h2>
   <p className="text-sm text-muted-foreground">{status.isPending?"Checking AI status…":status.isError?"AI status unavailable.":status.data?.message}</p>
+  {status.data?.budget&&<div className="rounded border border-border p-3 text-sm"><p>Monthly AI allocation: ₹{(status.data.budget.monthly_paise/100).toFixed(2)}</p><p>Conservative usage reserved: ₹{(status.data.budget.reserved_paise/100).toFixed(2)}</p><p className="text-xs text-muted-foreground">UTC calendar month. Reservation estimate, not provider invoice. Failed attempts count.</p></div>}
   <p className="text-xs text-muted-foreground">Educational information only. No live sources, automated actions, private record retrieval or paid exports. Verify advice with qualified professionals.</p>
   <form onSubmit={send} className="space-y-3">
    <label className="block">Assistant<select disabled={busy} className="field mt-1 w-full" value={feature} onChange={e=>{setFeature(e.target.value as AiFeature);setAnswer("");setMessage("");}}>{(Object.keys(AI_FEATURES) as AiFeature[]).map(f=><option key={f} value={f}>{AI_FEATURES[f].label}</option>)}</select></label>

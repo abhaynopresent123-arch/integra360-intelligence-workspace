@@ -13,10 +13,13 @@ export const getAiIntegrationStatus=createServerFn({method:"GET"})
  .middleware([requireSupabaseAuth])
  .handler(async({context})=>{
   const owner=await context.supabase.rpc("is_platform_owner");
-  if(owner.error||!owner.data)return {enabled:false,message:"Founder-only AI beta."};
+  if(owner.error||!owner.data)return {enabled:false,message:"Founder-only AI beta.",budget:null};
   const settings=await context.supabase.from("platform_settings").select("ai_enabled").eq("id",true).single();
-  const enabled=providerConfigured()&&!settings.error&&settings.data?.ai_enabled===true;
-  return {enabled,message:enabled?"AI beta is enabled for the founder.":"AI is off or the provider is not configured."};
+  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+  const budgetResult=await supabaseAdmin.rpc("ai_budget_status",{_model:process.env["INTEGRA_AI_MODEL"]??""});
+  const budget=z.object({configured:z.boolean(),monthly_paise:z.number().int().nonnegative(),reserved_paise:z.number().int().nonnegative(),legacy_usage:z.boolean()}).safeParse(budgetResult.data);
+  const enabled=providerConfigured()&&!settings.error&&settings.data?.ai_enabled===true&&!budgetResult.error&&budget.success&&budget.data.configured&&!budget.data.legacy_usage&&budget.data.reserved_paise<budget.data.monthly_paise;
+  return {enabled,message:enabled?"AI beta is enabled for the founder.":"AI is off, budget exhausted or provider/budget not configured.",budget:budget.success?budget.data:null};
  });
 const AssistInput=z.object({tenderId:z.string().uuid()});
 export const requestTenderAssist=createServerFn({method:"POST"})
@@ -35,7 +38,7 @@ export const askBusinessAI=createServerFn({method:"POST"})
   if(owner.error||!owner.data)return {ok:false as const,message:"Founder-only AI beta."};
   if(!providerConfigured())return {ok:false as const,message:"AI is not configured or is disabled."};
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
-  const reserved=await supabaseAdmin.rpc("ai_reserve_server",{_user_id:context.userId,_feature:data.feature});
+  const reserved=await supabaseAdmin.rpc("ai_reserve_budget",{_user_id:context.userId,_feature:data.feature,_model:process.env["INTEGRA_AI_MODEL"]!});
   if(reserved.error||!reserved.data)return {ok:false as const,message:"AI is disabled, a usage limit was reached, or quota setup is incomplete."};
   const id=reserved.data;
   let ok=false,inputTokens=0,outputTokens=0;
@@ -49,7 +52,7 @@ export const askBusinessAI=createServerFn({method:"POST"})
    if(live.error||!live.data)throw new Error("Session not authorized");
    const response=await fetch("https://api.openai.com/v1/responses",{
     method:"POST",headers:{"Authorization":"Bearer "+process.env["OPENAI_API_KEY"],"Content-Type":"application/json"},
-    body:JSON.stringify({model:process.env["INTEGRA_AI_MODEL"],instructions:"You are Integra360's educational assistant. Do not claim to perform external actions. No access to private records or live legal sources. "+AI_FEATURES[data.feature].instructions,input:data.prompt,max_output_tokens:max,store:false}),
+    body:JSON.stringify({model:process.env["INTEGRA_AI_MODEL"],instructions:"You are Integra360's educational assistant. Do not claim to perform external actions. No access to private records or live legal sources. "+AI_FEATURES[data.feature].instructions,input:data.prompt,max_output_tokens:max,store:false,service_tier:"default"}),
     signal:AbortSignal.timeout(25000),
    });
    if(!response.ok)throw new Error("Provider unavailable");

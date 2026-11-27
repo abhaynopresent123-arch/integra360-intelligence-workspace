@@ -118,7 +118,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
 do $$begin
  begin
-  perform public.ai_reserve_server(auth.uid(),'hr_basic');
+  perform public.ai_reserve_budget(auth.uid(),'hr_basic','test-model');
   raise exception 'Direct AI quota reservation allowed';
  exception when insufficient_privilege then null; end;
  begin
@@ -130,29 +130,40 @@ reset role;
 set local role service_role;
 do $$begin
  begin
-  perform public.ai_reserve_server('10000000-0000-4000-8000-000000000001','hr_basic');
+  perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','test-model');
   raise exception 'Disabled AI accepted';
  exception when raise_exception then
   if sqlerrm<>'ai_disabled' then raise; end if;
  end;
 end$$;
 reset role;
-update public.platform_settings set ai_enabled=true,ai_monthly_token_cap=3700,ai_max_output_tokens=1200 where id;
+update public.platform_settings set ai_enabled=true,ai_monthly_token_cap=7400,ai_max_output_tokens=1200 where id;
+set local role service_role;
+do $$begin
+ begin perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','test-model'); raise exception 'Zero budget allowed'; exception when raise_exception then if sqlerrm<>'budget_not_configured' then raise; end if; end;
+ begin perform public.ai_reserve_server('10000000-0000-4000-8000-000000000001','hr_basic'); raise exception 'Legacy quota bypass'; exception when insufficient_privilege then null; end;
+end$$;
+reset role;
+update public.ai_budget set monthly_paise=37,model='test-model',rate_ceiling_paise_per_million=10000 where id;
 set local role service_role;
 do $$declare request_id uuid; begin
  begin
-  perform public.ai_reserve_server('10000000-0000-4000-8000-000000000002','hr_basic');
+  perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000002','hr_basic','test-model');
   raise exception 'Nonowner AI accepted';
  exception when raise_exception then
   if sqlerrm<>'owner_beta_only' then raise; end if;
  end;
- request_id:=public.ai_reserve_server('10000000-0000-4000-8000-000000000001','hr_basic');
+ begin
+  perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','wrong-model');
+  raise exception 'Unapproved model accepted';
+ exception when raise_exception then if sqlerrm<>'budget_not_configured' then raise; end if; end;
+ request_id:=public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','test-model');
  perform public.ai_complete_server(request_id,'10000000-0000-4000-8000-000000000001',false,0,0);
  begin
-  perform public.ai_reserve_server('10000000-0000-4000-8000-000000000001','hr_basic');
+  perform public.ai_reserve_budget('10000000-0000-4000-8000-000000000001','engineering','test-model');
   raise exception 'Quota reused after failed attempt';
  exception when raise_exception then
-  if sqlerrm<>'monthly_cap_reached' then raise; end if;
+  if sqlerrm<>'monetary_cap_reached' then raise; end if;
  end;
 end$$;
 -- Commercial beta: draft prices are owner-only and no API role can create payments.

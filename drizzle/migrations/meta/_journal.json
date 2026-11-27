@@ -50,6 +50,13 @@
       "when": 1795759800000,
       "tag": "0006_enquiry_launch_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795763400000,
+      "tag": "0007_founder_ai_budget",
+      "breakpoints": true
     }
   ]
 }
