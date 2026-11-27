@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { FIRST_TEST_PROMPT,requestPermitted } from "@/lib/ai-operations";
 import { AiInput,AI_FEATURES } from "@/lib/ai-input";
 
 // Global runtime gate AND database owner controls must both be enabled.
@@ -14,12 +15,13 @@ export const getAiIntegrationStatus=createServerFn({method:"GET"})
  .handler(async({context})=>{
   const owner=await context.supabase.rpc("is_platform_owner");
   if(owner.error||!owner.data)return {enabled:false,message:"Founder-only AI beta.",budget:null};
+  const gate=await context.supabase.from("ai_release_gate").select("mode,consumed").eq("id",true).single();
   const settings=await context.supabase.from("platform_settings").select("ai_enabled").eq("id",true).single();
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
   const budgetResult=await supabaseAdmin.rpc("ai_budget_status",{_model:process.env["INTEGRA_AI_MODEL"]??""});
   const budget=z.object({configured:z.boolean(),monthly_paise:z.number().int().nonnegative(),reserved_paise:z.number().int().nonnegative(),legacy_usage:z.boolean()}).safeParse(budgetResult.data);
-  const enabled=providerConfigured()&&!settings.error&&settings.data?.ai_enabled===true&&!budgetResult.error&&budget.success&&budget.data.configured&&!budget.data.legacy_usage&&budget.data.reserved_paise<budget.data.monthly_paise;
-  return {enabled,message:enabled?"AI beta is enabled for the founder.":"AI is off, budget exhausted or provider/budget not configured.",budget:budget.success?budget.data:null};
+  const enabled=!gate.error&&requestPermitted(gate.data)&&providerConfigured()&&!settings.error&&settings.data?.ai_enabled===true&&!budgetResult.error&&budget.success&&budget.data.configured&&!budget.data.legacy_usage&&budget.data.reserved_paise<budget.data.monthly_paise;
+  return {enabled,message:enabled?"One controlled engineering test is available.":"AI is locked, test already consumed, or provider/budget not configured.",budget:budget.success?budget.data:null};
  });
 const AssistInput=z.object({tenderId:z.string().uuid()});
 export const requestTenderAssist=createServerFn({method:"POST"})
@@ -36,6 +38,7 @@ export const askBusinessAI=createServerFn({method:"POST"})
  .handler(async({data,context})=>{
   const owner=await context.supabase.rpc("is_platform_owner");
   if(owner.error||!owner.data)return {ok:false as const,message:"Founder-only AI beta."};
+  if(data.feature!=="engineering"||data.prompt!==FIRST_TEST_PROMPT)return {ok:false as const,message:"Only the approved hypothetical engineering test is permitted during this release."};
   if(!providerConfigured())return {ok:false as const,message:"AI is not configured or is disabled."};
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
   const reserved=await supabaseAdmin.rpc("ai_reserve_budget",{_user_id:context.userId,_feature:data.feature,_model:process.env["INTEGRA_AI_MODEL"]!});
@@ -64,7 +67,7 @@ export const askBusinessAI=createServerFn({method:"POST"})
    ok=true;
    return {ok:true as const,answer,partial:result.status!=="completed"};
   }catch{
-   return {ok:false as const,message:"AI could not answer. The attempt may still count toward usage. Try again later."};
+   return {ok:false as const,message:"AI could not answer. The attempt may still count toward usage. Review charges before another attempt."};
   }finally{
    // No client-controlled accounting; reservations remain charged even if completion fails.
    try{await supabaseAdmin.rpc("ai_complete_server",{_id:id,_user_id:context.userId,_ok:ok,_input_tokens:inputTokens,_output_tokens:outputTokens});}catch{/* reservation still counts */}
