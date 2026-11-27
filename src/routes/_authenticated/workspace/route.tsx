@@ -21,10 +21,10 @@ export const Route = createFileRoute("/_authenticated/workspace")({
 const NAV = [
   { to: "/workspace", label: "Dashboard", icon: LayoutDashboard, exact: true, adminOnly: false },
   { to: "/workspace/tenders", label: "Tenders", icon: ClipboardList, exact: false, adminOnly: false },
-  { to: "/workspace/examples", label: "Examples", icon: FlaskConical, exact: false, adminOnly: false },
-  { to: "/workspace/team", label: "Access control", icon: Users, exact: false, adminOnly: true },
-  { to: "/workspace/enquiries", label: "Enquiries", icon: Inbox, exact: false, adminOnly: true },
-  { to: "/workspace/modules", label: "Business ERP", icon: Layers, exact: false, adminOnly: false },
+  { to: "/workspace/examples", label: "Learn by example", icon: FlaskConical, exact: false, adminOnly: false },
+  { to: "/workspace/team", label: "People & permissions", icon: Users, exact: false, adminOnly: true },
+  { to: "/workspace/enquiries", label: "Customer enquiries", icon: Inbox, exact: false, adminOnly: true },
+  { to: "/workspace/modules", label: "Business tools", icon: Layers, exact: false, adminOnly: false },
 ] as const;
 
 function WorkspaceLayout() {
@@ -111,12 +111,12 @@ function WorkspaceLayout() {
             </Button>
           </div>
           <div className="px-5 pb-4">
-            <p className="eyebrow">Organisation</p>
+            <p className="eyebrow">Company</p>
             <p className="mt-1 font-semibold">{ws.organizationName}</p>
             <p className="text-xs text-muted-foreground">
               {ws.isOwner ? "Founder / Owner" : ROLE_LABEL[ws.role]} · {ws.email}
             </p>
-            {(data.ownerOrganizations?.length ?? 0)>0 && <label className="mt-3 block text-xs">Switch workspace<select className="mt-1 w-full rounded border border-border bg-background p-2 text-sm" value={ws.organizationId} onChange={e => setSelectedOrg(e.target.value)}>{data.ownerOrganizations?.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>}
+            {(data.ownerOrganizations?.length ?? 0)>0 && <label className="mt-3 block text-xs">Switch company<select className="mt-1 w-full rounded-lg border border-primary/40 bg-background p-2.5 text-sm" value={ws.organizationId} onChange={e => setSelectedOrg(e.target.value)}>{data.ownerOrganizations?.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>}
           </div>
           <nav aria-label="Workspace" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible">
             {items.map((item) => (
