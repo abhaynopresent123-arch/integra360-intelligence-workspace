@@ -40,7 +40,7 @@ function DivisionPage() {
   const others = DIVISIONS.filter((x) => x.slug !== d.slug);
   return (
     <SiteLayout>
-      <PageHero eyebrow={d.short} title={d.name} intro={d.summary} />
+      <PageHero eyebrow={d.short} title={d.name} intro={d.summary} art={d.slug} />
       <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 lg:grid-cols-[1.5fr_1fr]">
         <div>
           <Link to="/services" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
