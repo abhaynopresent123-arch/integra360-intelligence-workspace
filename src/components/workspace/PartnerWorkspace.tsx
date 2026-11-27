@@ -34,6 +34,8 @@ export function PartnerWorkspace(){
   return {grants:g.data??[],projects:p.data??[]};
  }});
  const grants=access.data?.grants??[];
+ const taskAccess=access.isSuccess&&allowed(grants,"business_tasks","view");
+ const assigned=useQuery({queryKey:[...base,"assigned-tasks",access.dataUpdatedAt],enabled:taskAccess,staleTime:0,gcTime:0,queryFn:async()=>{const q=await supabase.from("business_tasks").select("id,title,department,description,source_reference,due_date,status,review_note").eq("organization_id",ws.organizationId).eq("assigned_user_id",ws.userId).in("status",["approved","completed"]).order("due_date",{ascending:true,nullsFirst:false}).limit(200);if(q.error)throw q.error;return q.data??[];}});
  const wing=tab==="services"||tab==="tenders"?null:tab;
  const tool=wing?wing+"_records":tab==="services"?"service_enquiries":"tenders";
  const canView=tab==="tenders"?allowed(grants,tool,"view"):anyScope(grants,tool,"view");
@@ -85,6 +87,7 @@ export function PartnerWorkspace(){
   <header><p className="eyebrow">Partner workspace · Restricted beta</p><h1 className="font-display text-3xl">{ws.organizationName}</h1><p className="text-muted-foreground">Only records and actions granted by the owner are available. AI, exports and payments are not enabled for partners.</p></header>
   <div className="flex flex-wrap gap-2">{tabs.map(t=>{const k=t==="services"?"service_enquiries":t==="tenders"?"tenders":t+"_records";return <Button key={t} variant={tab===t?"default":"outline"} disabled={busy||!(t==="tenders"?allowed(grants,k,"view"):anyScope(grants,k,"view"))} onClick={()=>{setTab(t);reset();setMessage("");}}>{t==="services"?"Assigned services":t==="tenders"?"Tenders":WINGS[t].label}</Button>;})}</div>
   <p role="status" aria-live="polite">{message}</p>
+  {taskAccess&&<details className={panel}><summary className="cursor-pointer font-semibold">My assigned approved tasks</summary><p className="text-xs">Read-only. Report completion to the founder using your agreed internal process; only the founder can approve or close tasks.</p>{assigned.isPending?<p>Loading tasks…</p>:assigned.isError?<p role="alert">Assigned work unavailable.</p>:assigned.data?.length?assigned.data.map(t=><article key={t.id} className="rounded border border-border p-3 space-y-1"><h3 className="font-medium">{t.title}</h3><p className="text-sm">{t.department} · {t.status} · {t.due_date??"No due date"}</p><p className="text-sm whitespace-pre-wrap break-words">{t.description}</p><p className="text-xs break-words">{t.source_reference}</p><p className="text-sm break-words">Review: {t.review_note}</p></article>):<p>No assigned approved work.</p>}</details>}
   {wing&&canView&&<SectionAssistant key={wing} section={wing==="engineering"?"civil":wing}/> }
   {tab==="tenders"&&allowed(grants,"tenders","view")&&<><LiveTenderFeed permitted /><details className="my-4"><summary className="cursor-pointer font-semibold">Other official procurement portals</summary><TenderSources /></details></>}
   {!canView?<p>No view permission for this section. Select another authorized section or contact the owner.</p>:data.isPending?<p>Loading permitted records…</p>:data.isError||!data.data?<p role="alert">Records unavailable. <Button variant="outline" onClick={()=>void data.refetch()}>Retry</Button></p>:<>
