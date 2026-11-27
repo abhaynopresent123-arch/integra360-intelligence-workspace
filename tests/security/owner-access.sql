@@ -228,6 +228,28 @@ reset role;
 do $$begin
  if has_table_privilege('anon','public.business_tasks','SELECT') or has_table_privilege('authenticated','public.business_task_events','UPDATE') or has_table_privilege('authenticated','public.business_tasks','DELETE') then raise exception 'Task privileges too broad';end if;
 end$$;
+-- Partner assignment access only for the explicit approved task, with active grant.
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+insert into public.access_grants(organization_id,user_id,tool,action,granted_by) values ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','business_tasks','view',auth.uid());
+insert into public.business_tasks(id,organization_id,department,title,created_by,assigned_user_id) values ('50000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','hr','Assigned work',auth.uid(),'10000000-0000-4000-8000-000000000002');
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin if exists(select 1 from public.business_tasks) then raise exception 'Unapproved task leaked';end if;end$$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+update public.business_tasks set status='submitted' where id='50000000-0000-4000-8000-000000000002';
+update public.business_tasks set status='approved',review_note='Reviewed' where id='50000000-0000-4000-8000-000000000002';
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin
+ if (select count(*) from public.business_tasks)<>1 or not exists(select 1 from public.business_tasks where title='Assigned work') then raise exception 'Assignment isolation failed';end if;
+ update public.business_tasks set status='completed',review_note='Unauthorized';
+ if found then raise exception 'Partner approval allowed';end if;
+end$$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+delete from public.access_grants where user_id='10000000-0000-4000-8000-000000000002' and tool='business_tasks';
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin if exists(select 1 from public.business_tasks) then raise exception 'Revoked task access persisted';end if;end$$;
+reset role;
 -- Commercial beta: draft prices are owner-only and no API role can create payments.
 reset role;
 set local role authenticated;
