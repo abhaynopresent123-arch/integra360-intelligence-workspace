@@ -2,9 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { DecisionBadge, EmptyState, PageHeader, Panel } from "@/components/workspace/parts";
-import { LiveTenderFeed } from "@/components/workspace/LiveTenderFeed";
-import { MarketingStudio } from "@/components/workspace/MarketingStudio";
-import { TenderSources } from "@/components/workspace/TenderSources";
+import { WorkspaceHub } from "@/components/workspace/WorkspaceHub";
 import { Button } from "@/components/ui/button";
 import { computeMetrics, formatDeadline, formatValue } from "@/lib/tenders";
 import { tendersQuery, useWorkspace } from "@/lib/workspace";
@@ -30,8 +28,8 @@ function Dashboard() {
   const ws = useWorkspace();
   const { data: tenders, isLoading, error } = useQuery(tendersQuery(ws.organizationId));
 
-  if (isLoading) return <p className="text-muted-foreground">Loading tenders…</p>;
-  if (error || !tenders) return <p role="alert">The dashboard could not be loaded. Please refresh the page.</p>;
+  if (isLoading) return <><WorkspaceHub/><p className="text-muted-foreground">Loading tender summary…</p></>;
+  if (error || !tenders) return <><WorkspaceHub/><p role="alert">Tender summary could not be loaded. Please refresh the page.</p></>;
 
   const now = new Date();
   const m = computeMetrics(tenders, now);
@@ -43,8 +41,9 @@ function Dashboard() {
 
   return (
     <>
+      <WorkspaceHub />
       <PageHeader
-        title="Tender Intelligence"
+        title="Tender overview"
         description={`Every figure below is calculated from the tenders ${ws.organizationName} has entered. The separate procurement discovery feed is not included in these metrics.`}
         actions={
           <Button asChild>
@@ -52,9 +51,6 @@ function Dashboard() {
           </Button>
         }
       />
-      <TenderSources />
-      <LiveTenderFeed />
-      <MarketingStudio />
       {m.total === 0 ? (
         <EmptyState
           title="No tenders recorded yet"
