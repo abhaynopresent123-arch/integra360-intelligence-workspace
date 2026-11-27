@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Download, ExternalLink, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useWebMCP } from "use-webmcp-tool";
 
 import { DecisionBadge, EmptyState, PageHeader } from "@/components/workspace/parts";
 import { TenderForm, type TenderPayload } from "@/components/workspace/TenderForm";
@@ -33,6 +34,7 @@ import {
   type Tender,
   type TenderFilters,
 } from "@/lib/tenders";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 import { membersQuery, tendersQuery, useWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/_authenticated/workspace/tenders")({
@@ -43,6 +45,30 @@ export const Route = createFileRoute("/_authenticated/workspace/tenders")({
 });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Descriptors for browser assistants. Kept constant so the tools are registered once.
+const NO_ARGS_SCHEMA = { type: "object", properties: {}, additionalProperties: false } as const;
+const DECISION_VALUES = ["all", "undecided", "bid", "no_bid"] as const;
+const DEADLINE_VALUES = ["all", "upcoming", "next7", "past", "none"] as const;
+const FILTER_SCHEMA = {
+  type: "object",
+  properties: {
+    search: { type: "string", description: "Text to match in title, buyer, reference, country or notes. Empty string clears it." },
+    country: { type: "string", description: 'Exact country name from the country filter, or "all".' },
+    decision: { type: "string", enum: DECISION_VALUES, description: "Bid decision to show." },
+    owner: { type: "string", description: 'Owner name exactly as shown in the owner filter, "unassigned", or "all".' },
+    deadline: { type: "string", enum: DEADLINE_VALUES, description: "Deadline window to show." },
+  },
+  additionalProperties: false,
+} as const;
+
+interface FilterArgs {
+  search?: unknown;
+  country?: unknown;
+  decision?: unknown;
+  owner?: unknown;
+  deadline?: unknown;
+}
 
 function TendersPage() {
   const ws = useWorkspace();
@@ -109,6 +135,83 @@ function TendersPage() {
   const set = <K extends keyof TenderFilters>(key: K, value: TenderFilters[K]) =>
     setFilters((f) => ({ ...f, [key]: value }));
   const filtered = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS);
+
+  /** Checks every supplied value against the filter controls before changing anything. */
+  function applyFilterArgs(args: FilterArgs): TenderFilters {
+    const next = { ...filters };
+    if (args.search !== undefined) {
+      if (typeof args.search !== "string") throw new Error("search must be text.");
+      next.search = args.search;
+    }
+    if (args.country !== undefined) {
+      if (typeof args.country !== "string" || (args.country !== "all" && !countries.includes(args.country))) {
+        throw new Error('Unknown country; use "all" or a country from the country filter.');
+      }
+      next.country = args.country;
+    }
+    if (args.decision !== undefined) {
+      if (!(DECISION_VALUES as readonly unknown[]).includes(args.decision)) {
+        throw new Error("Unknown decision; expected all, undecided, bid or no_bid.");
+      }
+      next.decision = args.decision as Decision | "all";
+    }
+    if (args.owner !== undefined) {
+      if (args.owner === "all" || args.owner === "unassigned") next.ownerId = args.owner;
+      else {
+        const matches = typeof args.owner === "string" ? memberList.filter((m) => m.name === args.owner) : [];
+        const match = matches[0];
+        if (matches.length !== 1 || !match) throw new Error('Owner not found or ambiguous; use "all", "unassigned" or a name from the owner filter.');
+        next.ownerId = match.userId;
+      }
+    }
+    if (args.deadline !== undefined) {
+      if (!(DEADLINE_VALUES as readonly unknown[]).includes(args.deadline)) {
+        throw new Error("Unknown deadline; expected all, upcoming, next7, past or none.");
+      }
+      next.deadline = args.deadline as DeadlineFilter;
+    }
+    setFilters(next);
+    return next;
+  }
+
+  useWebMCP({
+    name: "list_visible_tenders",
+    description: "List the tenders currently shown on the tenders page, respecting the active filters.",
+    inputSchema: NO_ARGS_SCHEMA,
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () =>
+      runWebMCPTool("list_visible_tenders", () => {
+        if (tenders.isLoading) return "Tenders are still loading; try again shortly.";
+        if (tenders.error) throw new Error("Tenders could not be loaded.");
+        if (visible.length === 0) return all.length === 0 ? "No tenders recorded yet." : "No tenders match the current filters.";
+        const lines = visible.slice(0, 100).map((t) =>
+          [
+            t.title,
+            [t.buyer, t.country, t.reference_no].filter(Boolean).join(", "),
+            formatValue(t.estimated_value, t.currency),
+            formatDeadline(t.deadline_at, t.deadline_timezone),
+            DECISION_LABEL[t.decision],
+            ownerName(t.owner_id) || "Unassigned",
+          ]
+            .filter(Boolean)
+            .join(" | "),
+        );
+        const more = visible.length > 100 ? `\n…and ${visible.length - 100} more; narrow the filters.` : "";
+        return `Showing ${visible.length} of ${all.length} tenders:\n${lines.join("\n")}${more}`;
+      }),
+  });
+
+  useWebMCP({
+    name: "filter_tenders",
+    description:
+      "Change which tenders are shown on the tenders page by search text, country, bid decision, owner or deadline. Only the supplied filters change.",
+    inputSchema: FILTER_SCHEMA,
+    execute: (args: FilterArgs) =>
+      runWebMCPTool("filter_tenders", () => {
+        const next = applyFilterArgs(args);
+        return `Filters applied; ${filterTenders(all, next, new Date()).length} of ${all.length} tenders match.`;
+      }),
+  });
 
   return (
     <>

@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://cyjkihgfxqmvqfhdagit.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "integra360-intelligence-workspace",
+      "version": "0.1.0",
+      "title": "Integra360 Intelligence Workspace"
+    },
+    "tools": [
+      {
+        "name": "list_tenders",
+        "title": "List tenders",
+        "description": "List the tenders the signed-in user is permitted to see in the Integra360 workspace, optionally filtered by text, bid decision, country or deadline.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "search": {
+              "description": "Text to match in title, buyer, reference, country or notes.",
+              "type": "string",
+              "maxLength": 200
+            },
+            "decision": {
+              "description": "Only tenders with this bid decision.",
+              "type": "string",
+              "enum": [
+                "undecided",
+                "bid",
+                "no_bid"
+              ]
+            },
+            "country": {
+              "description": "Only tenders for this exact country name.",
+              "type": "string",
+              "maxLength": 100
+            },
+            "deadline": {
+              "description": "upcoming: not yet due; next7: due within 7 days; past: deadline passed; none: no deadline set.",
+              "type": "string",
+              "enum": [
+                "upcoming",
+                "next7",
+                "past",
+                "none"
+              ]
+            },
+            "organization_id": {
+              "description": "Only tenders of this organisation.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "limit": {
+              "description": "Maximum tenders to return (default 50).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_tender",
+        "title": "Get tender",
+        "description": "Get the full details of one tender by its id, including its eligibility checklist and notes.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Tender id, as returned by list_tenders."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_tender_summary",
+        "title": "Tender summary",
+        "description": "Summarise the tenders the signed-in user can see: totals, open and due-soon counts, bid decisions, bid rate and bid value by currency. Figures are calculated from recorded tenders only.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "organization_id": {
+              "description": "Only tenders of this organisation.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

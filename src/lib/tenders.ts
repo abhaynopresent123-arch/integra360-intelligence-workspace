@@ -299,3 +299,36 @@ export function tendersToCsv(tenders: Tender[], ownerName: (id: string | null) =
   );
   return [CSV_HEADERS.map(csvCell).join(","), ...rows].join("\r\n");
 }
+
+// --- Database rows ----------------------------------------------------------
+
+export interface TenderRow {
+  id: string;
+  organization_id: string;
+  title: string;
+  reference_no: string | null;
+  source_url: string | null;
+  country: string | null;
+  buyer: string | null;
+  currency: string | null;
+  estimated_value: number | string | null;
+  deadline_at: string | null;
+  deadline_timezone: string;
+  eligibility: unknown;
+  decision: Decision;
+  owner_id: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const TENDER_COLUMNS =
+  "id,organization_id,title,reference_no,source_url,country,buyer,currency,estimated_value,deadline_at,deadline_timezone,eligibility,decision,owner_id,notes,created_at,updated_at";
+
+export function tenderFromRow(row: TenderRow): Tender {
+  return {
+    ...row,
+    estimated_value: row.estimated_value === null ? null : Number(row.estimated_value),
+    eligibility: parseChecklist(row.eligibility),
+  };
+}
