@@ -54,6 +54,7 @@ function Contact() {
       setSent(true);
       return;
     }
+    if (form.get("contact_consent") !== "yes") { toast.error("Please confirm that we may use your details to respond."); return; }
     const parsed = EnquirySchema.safeParse({
       name: form.get("name"),
       email: form.get("email"),
@@ -147,6 +148,7 @@ function Contact() {
               <label htmlFor="website">Website</label>
               <input id="website" name="website" tabIndex={-1} autoComplete="off" />
             </div>
+            <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="contact_consent" value="yes" required/>I agree that Integra360 may store and use my contact details and message to respond to this enquiry. Do not include confidential documents, identity numbers, banking information or sensitive worker details.</label>
             <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">
               {busy ? "Sending…" : "Send enquiry"}
             </Button>
