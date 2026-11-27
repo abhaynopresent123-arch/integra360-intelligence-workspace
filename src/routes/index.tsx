@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, LockKeyhole } from "lucide-react";
 
 import { ServiceArt } from "@/components/ui/ServiceArt";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { HelpChat } from "@/components/site/HelpChat";
 import { HindiHelp } from "@/components/site/HindiHelp";
 import { PublicTools } from "@/components/site/PublicTools";
 import { Button } from "@/components/ui/button";
@@ -115,6 +116,7 @@ function Index() {
         </div>
       </section>
 
+      <section id="ask-integra360" className="scroll-mt-24 mx-auto max-w-6xl px-5 py-8"><HelpChat /></section>
       <HindiHelp />
       <section className="mx-auto max-w-6xl px-5 py-20" aria-labelledby="divisions-heading">
         <div className="flex flex-wrap items-end justify-between gap-4">

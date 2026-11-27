@@ -58,6 +58,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               </Link>
             ))}
             <a href="/#free-tools" className="text-sm text-muted-foreground hover:text-foreground">Free tools</a>
+            <a href="/#ask-integra360" className="text-sm text-primary hover:underline">Ask Integra360</a>
             <WorkspaceButton />
           </nav>
           <Button
@@ -87,6 +88,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 </li>
               ))}
               <li><a href="/#free-tools" onClick={()=>setOpen(false)} className="block rounded-md px-2 py-3 text-base text-muted-foreground">Free tools</a></li>
+              <li><a href="/#ask-integra360" onClick={()=>setOpen(false)} className="block rounded-md px-2 py-3 text-base text-primary">Ask Integra360</a></li>
               <li className="pt-3">
                 <WorkspaceButton onClick={() => setOpen(false)} />
               </li>
