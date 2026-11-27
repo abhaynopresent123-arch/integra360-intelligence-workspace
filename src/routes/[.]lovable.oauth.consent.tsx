@@ -5,6 +5,8 @@ import { Logo } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
+function externalAssistantConnectionsClosed(): boolean { return true; }
+
 function ConsentShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="bg-blueprint flex min-h-screen flex-col items-center justify-center px-5 py-12">
@@ -32,6 +34,8 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
     ],
   }),
   beforeLoad: async ({ search, location }) => {
+    // No new external assistant grants before live OAuth and authorization acceptance.
+    if (externalAssistantConnectionsClosed()) throw new Error("External assistant connections are not available during the initial public launch.");
     if (!search.authorization_id) throw new Error("This connection link is incomplete. Start again from your assistant.");
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
