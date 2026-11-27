@@ -1,6 +1,7 @@
 import { useQuery,useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState,type FormEvent } from "react";
+import { BusinessTasks } from "@/components/workspace/BusinessTasks";
 import { DocumentStudio } from "@/components/workspace/DocumentStudio";
 import { BusinessAI } from "@/components/workspace/BusinessAI";
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,7 @@ function BusinessERP(){
   const shown=rows.filter(row=>(!filter||row.status===filter)&&[row.title,row.reference,row.category,row.party].some(v=>(v??"").toLowerCase().includes(search.toLowerCase())));
   return <div className="space-y-5">
     <header><p className="eyebrow">Founder workspace · ERP beta</p><h1 className="font-display text-3xl">Business management</h1><p className="text-muted-foreground">{ws.organizationName} · Private operational registers. These are manual records, not automated payroll, legal advice, accounting ledgers or live AI.</p></header>
+    <BusinessTasks key={ws.organizationId} />
     <DocumentStudio />
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{(Object.keys(WINGS) as Wing[]).map(w=><Button key={w} variant={wing===w?"default":"outline"} disabled={busy} onClick={()=>{setWing(w);reset();setFilter("");setSearch("");setMessage("");}}>{WINGS[w].label}</Button>)}</div>
     <BusinessAI key={wing} fixedFeature={wing==="hr"?"hr_basic":wing==="legal"?"legal_readonly":wing} title={WINGS[wing].label+" AI assistant"} />
