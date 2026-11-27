@@ -1,13 +1,18 @@
 import {useState,useRef} from "react";
+import {createClientOnlyFn} from "@tanstack/react-start";
 import {Button} from "@/components/ui/button";
 import {pageExcerpts,type PdfPageText} from "@/lib/tender-pdf";
+const readLocalPdf=createClientOnlyFn(async (file:File)=>{
+ const {extractTenderPdf}=await import("@/lib/tender-pdf.client");
+ return extractTenderPdf(file);
+});
 export function TenderPdfScreening(){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const [result,setResult]=useState<{pages:PdfPageText[];totalPages:number;truncated:boolean}|null>(null);
  const input=useRef<HTMLInputElement>(null);
  async function read(file:File){
   if(busy)return;setBusy(true);setResult(null);setMessage("");
-  try{const {extractTenderPdf}=await import("@/lib/tender-pdf.client");const data=await extractTenderPdf(file);setResult(data);if(!data.pages.some(p=>p.text.trim()))setMessage("No readable text found. Scanned PDFs need OCR; use the manual text screening option.");}
+  try{const data=await readLocalPdf(file);setResult(data);if(!data.pages.some(p=>p.text.trim()))setMessage("No readable text found. Scanned PDFs need OCR; use the manual text screening option.");}
   catch{setMessage("PDF could not be processed. Check size, password protection, document format and browser compatibility. You can still paste text manually.");}
   finally{setBusy(false);if(input.current)input.current.value="";}
  }
