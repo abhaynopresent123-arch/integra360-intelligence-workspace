@@ -1,0 +1,23 @@
+name: Independent Cloudflare build
+on:
+  pull_request:
+    branches: [secure-beta-owner-console]
+    paths: ['vite.independent.config.mjs','wrangler.jsonc','scripts/build-independent.sh','.github/workflows/independent-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder_not_a_credential
+      INTEGRA_AI_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/build-independent.sh
