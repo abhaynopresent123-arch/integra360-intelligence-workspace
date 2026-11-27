@@ -30,20 +30,20 @@ export const Route = createFileRoute("/about")({
 
 const PRINCIPLES = [
   {
-    title: "Integrated, not siloed",
-    text: "Most business decisions cross disciplines. We structure our work so that engineering, finance, people and legal views are considered together.",
+    title: "One team, many skills",
+    text: "We consider the work, money, people and contracts together.",
   },
   {
-    title: "Evidence before opinion",
-    text: "Recommendations are tied to source documents and recorded data. Where something is an assumption, we say so.",
+    title: "Check the facts first",
+    text: "We base suggestions on documents and available records. We clearly mention assumptions.",
   },
   {
     title: "AI with a human in charge",
-    text: "We use AI to help organise and analyse information. People remain responsible for every decision and every submission.",
+    text: "We aim to use AI to help prepare and check information. People remain responsible for decisions and submissions. Live AI is not yet open to the public.",
   },
   {
     title: "Private by default",
-    text: "Partner information stays inside invitation-only workspaces with access limited to the partner's own team.",
+    text: "Private partner information is available only to the owner and authorized users.",
   },
 ];
 
@@ -52,8 +52,8 @@ function About() {
     <SiteLayout>
       <PageHero
         eyebrow="About"
-        title="A consultancy built around the whole decision"
-        intro="Integra360 Consulting & Intelligence brings six disciplines under one roof: Civil, Finance, HR, Legal, AI and Academy. The aim is simple: fewer hand-offs, clearer decisions."
+        title="An Indian business support company"
+        intro="Integra360, operated by Ranjeet Consultancy, brings together construction, manpower, accounts, contract support, AI tools and training. Our aim is to make everyday business work easier."
       />
       <section className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_1.4fr]">
         <div>
