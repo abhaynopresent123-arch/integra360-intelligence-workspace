@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { WINGS,emptyRecord,recordPayload,RECORD_STATUSES,type Wing,type RecordForm } from "@/lib/business-records";
+import { LiveTenderFeed } from "@/components/workspace/LiveTenderFeed";
+import { TenderSources } from "@/components/workspace/TenderSources";
 import { allowed,anyScope } from "@/lib/partner-access";
 import { SERVICE_TYPES } from "@/lib/service-enquiries";
 import { useWorkspace } from "@/lib/workspace";
@@ -33,7 +35,7 @@ export function PartnerWorkspace(){
  const grants=access.data?.grants??[];
  const wing=tab==="services"||tab==="tenders"?null:tab;
  const tool=wing?wing+"_records":tab==="services"?"service_enquiries":"tenders";
- const canView=anyScope(grants,tool,"view");
+ const canView=tab==="tenders"?allowed(grants,tool,"view"):anyScope(grants,tool,"view");
  const key=[...base,"data",tab,access.dataUpdatedAt];
  const data=useQuery({queryKey:key,enabled:access.isSuccess&&canView,staleTime:0,gcTime:0,queryFn:async()=>{
   if(wing){
@@ -80,8 +82,9 @@ export function PartnerWorkspace(){
  const canSave=wing&&allowed(grants,tool,editing?"edit":"create",form.project_id||null)&&allowed(grants,tool,"view",form.project_id||null);
  return <div className="space-y-4">
   <header><p className="eyebrow">Partner workspace · Restricted beta</p><h1 className="font-display text-3xl">{ws.organizationName}</h1><p className="text-muted-foreground">Only records and actions granted by the owner are available. AI, exports and payments are not enabled for partners.</p></header>
-  <div className="flex flex-wrap gap-2">{tabs.map(t=>{const k=t==="services"?"service_enquiries":t==="tenders"?"tenders":t+"_records";return <Button key={t} variant={tab===t?"default":"outline"} disabled={busy||!anyScope(grants,k,"view")} onClick={()=>{setTab(t);reset();setMessage("");}}>{t==="services"?"Assigned services":t==="tenders"?"Tenders":WINGS[t].label}</Button>;})}</div>
+  <div className="flex flex-wrap gap-2">{tabs.map(t=>{const k=t==="services"?"service_enquiries":t==="tenders"?"tenders":t+"_records";return <Button key={t} variant={tab===t?"default":"outline"} disabled={busy||!(t==="tenders"?allowed(grants,k,"view"):anyScope(grants,k,"view"))} onClick={()=>{setTab(t);reset();setMessage("");}}>{t==="services"?"Assigned services":t==="tenders"?"Tenders":WINGS[t].label}</Button>;})}</div>
   <p role="status" aria-live="polite">{message}</p>
+  {tab==="tenders"&&allowed(grants,"tenders","view")&&<><LiveTenderFeed permitted /><details className="my-4"><summary className="cursor-pointer font-semibold">Other official procurement portals</summary><TenderSources /></details></>}
   {!canView?<p>No view permission for this section. Select another authorized section or contact the owner.</p>:data.isPending?<p>Loading permitted records…</p>:data.isError||!data.data?<p role="alert">Records unavailable. <Button variant="outline" onClick={()=>void data.refetch()}>Retry</Button></p>:<>
    {wing&&<>
     {(anyScope(grants,tool,"create")||editing)&&<form onSubmit={save} className={panel}>
