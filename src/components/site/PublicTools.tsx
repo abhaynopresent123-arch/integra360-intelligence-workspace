@@ -1,0 +1,19 @@
+import {useState} from "react";
+import {Link} from "@tanstack/react-router";
+import {estimate} from "@/lib/free-tools";
+const tools=[
+ {key:"civil",title:"Concrete volume",labels:["Length (m)","Width (m)","Thickness (m)"],unit:"m³",note:"Rectangular solid only; excludes wastage, reinforcement and overbreak. Not a structural design."},
+ {key:"hr",title:"Workforce cost",labels:["Number of workers","Daily wage per worker (₹)","Paid days"],unit:"₹",note:"Gross wage estimate only. Excludes overtime, statutory contributions, benefits and taxes."},
+ {key:"finance",title:"Operating surplus",labels:["Revenue (₹)","Direct costs (₹)","Other expenses (₹)"],unit:"₹",note:"Simple revenue less expenses estimate, not audited profit or a cash-flow forecast."},
+] as const;
+function Calculator({tool}: {tool:typeof tools[number]}){
+ const [values,setValues]=useState(["","",""]);
+ let result:number|null=null;let error="";
+ if(values.every(v=>v.trim()!=="")){try{result=estimate(tool.key,...values.map(Number) as [number,number,number]);}catch(e){error=e instanceof Error?e.message:"Check the inputs."}}
+ return <article className="rounded-xl border border-border bg-card p-5 space-y-3"><h3 className="text-xl font-semibold">{tool.title}</h3>{tool.labels.map((label,i)=><label key={label} className="block text-sm">{label}<input className="field mt-1 w-full" type="number" inputMode="decimal" min="0" max="1000000000" step={tool.key==="hr"&&i!==1?"1":"any"} value={values[i]} onChange={e=>setValues(old=>old.map((v,j)=>j===i?e.target.value:v))}/></label>)}<div aria-live="polite" className="rounded-lg border border-border p-3"><p className="text-sm text-muted-foreground">Estimated result</p><p className="text-2xl font-semibold break-all">{result===null?"—":result.toLocaleString("en-IN",{maximumFractionDigits:3})+" "+tool.unit}</p>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}</div><p className="text-xs text-muted-foreground">{tool.note}</p><Link to="/contact" search={{division:tool.key}} className="text-primary underline text-sm">Ask about {tool.key==="civil"?"engineering":tool.key==="hr"?"manpower":"finance"} support</Link></article>;
+}
+const checklist=["Identify the parties and the exact scope of work.","Record dates, deliverables, payment terms and acceptance criteria.","Review liability, termination, change procedures and dispute clauses.","Identify the applicable jurisdiction and seek qualified legal review before signing."];
+export function PublicTools(){
+ const [checked,setChecked]=useState<boolean[]>(checklist.map(()=>false));
+ return <section id="free-tools" className="scroll-mt-24 mx-auto max-w-6xl px-5 py-12" aria-labelledby="free-tools-title"><p className="eyebrow">Free business toolkit</p><h2 id="free-tools-title" className="mt-2 font-display text-4xl">Get useful answers without signing in</h2><p className="mt-3 text-muted-foreground">Use these quick estimators and planning aids. No AI calls, fees or account needed. Inputs are processed in your browser and are not sent to Integra360.</p><div className="mt-6 grid gap-4 lg:grid-cols-3">{tools.map(tool=><Calculator key={tool.key} tool={tool}/>)}</div><article className="mt-4 rounded-xl border border-border bg-card p-5 space-y-3"><h3 className="text-xl font-semibold">Contract review starter checklist</h3><p className="text-sm text-muted-foreground">General preparation, not legal advice or a compliance certification.</p>{checklist.map((item,i)=><label key={item} className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={checked[i]} onChange={e=>setChecked(old=>old.map((v,j)=>j===i?e.target.checked:v))}/><span>{item}</span></label>)}<p aria-live="polite" className="text-sm">{checked.filter(Boolean).length} of {checklist.length} items reviewed</p><Link to="/contact" search={{division:"legal"}} className="text-primary underline text-sm">Enquire about contract support</Link></article></section>;
+}
