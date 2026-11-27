@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, LockKeyhole } from "lucide-react";
 
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { PublicTools } from "@/components/site/PublicTools";
 import { Button } from "@/components/ui/button";
 import { DIVISIONS } from "@/lib/divisions";
 
@@ -29,7 +30,8 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Orbit() {
+/* Retained original brand illustration for later design review. */
+export function Orbit() {
   const nodes = DIVISIONS.map((d, i) => {
     const angle = ((-90 + i * 60) * Math.PI) / 180;
     return {
@@ -91,24 +93,23 @@ function Index() {
           <div>
             <p className="eyebrow">Integra360 Consulting &amp; Intelligence</p>
             <h1 className="mt-5 font-display text-[3.2rem] leading-[1.02] sm:text-7xl">
-              Integrated Expertise. <span className="italic text-primary">Infinite Possibilities.</span>
+              Practical help for <span className="italic text-primary">people and businesses.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-              One consultancy across six disciplines, so that technical, commercial, people and legal
-              questions are answered together.
+              Find construction and manpower support, business consultancy, financial planning, contract support and practical learning — in one place.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Button asChild size="lg" className="shadow-glow">
                 <Link to="/services">
-                  Explore the divisions <ArrowRight />
+                  Find a service <ArrowRight />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/contact">Make an enquiry</Link>
+                <a href="#free-tools">Try free tools</a>
               </Button>
             </div>
           </div>
-          <Orbit />
+          <div className="grid gap-3 rounded-2xl border border-border bg-card p-5"><p className="eyebrow">Start here</p>{[{title:"I need workers or construction support",body:"Tell us the work location, scope and manpower required.",href:"/contact#physical-services"},{title:"I need help with my business",body:"Explore finance, contracts, HR and engineering services.",href:"/services"},{title:"I want to learn and plan",body:"Try free calculators or explore training support.",href:"#free-tools"}].map(x=><a key={x.title} href={x.href} className="block rounded-lg border border-border p-4 hover:border-primary focus-visible:outline focus-visible:outline-2"><span className="font-semibold">{x.title}</span><span className="mt-1 block text-sm text-muted-foreground">{x.body}</span></a>)}</div>
         </div>
       </section>
 
@@ -144,6 +145,7 @@ function Index() {
         </ul>
       </section>
 
+      <PublicTools />
       <section className="border-y border-border/70 bg-surface-deep" aria-labelledby="approach-heading">
         <div className="mx-auto max-w-6xl px-5 py-20">
           <p className="eyebrow">How we work</p>
@@ -162,6 +164,7 @@ function Index() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-5 py-12" aria-labelledby="faq"><h2 id="faq" className="font-display text-4xl">Frequently asked questions</h2><div className="mt-6 space-y-3">{[{q:"Do I need an account?",a:"No. Use the free tools and send an enquiry without registration. The private workspace is invitation-only."},{q:"How much does a service cost?",a:"Free tools cost nothing. Consultancy and physical services are scoped and quoted separately before work starts. There is no online checkout yet."},{q:"Can I request services outside India?",a:"You may enquire with your country and work location. Availability, qualifications and local requirements must be assessed before any commitment."},{q:"Can I get a job through Integra360?",a:"You may enquire about manpower and training support. We do not guarantee employment or request recruitment payments through this website."},{q:"Is this professional advice?",a:"Free tools are estimates and general guidance. Engineering, legal and financial decisions require qualified review."}].map(x=><details key={x.q} className="rounded-lg border border-border p-4"><summary className="cursor-pointer font-semibold">{x.q}</summary><p className="mt-2 text-muted-foreground">{x.a}</p></details>)}</div><div className="mt-6 flex flex-wrap gap-3"><Button asChild><Link to="/contact">Request help</Link></Button><Button asChild variant="outline"><a href="tel:+918210650120">Call Integra360</a></Button></div></section>
       <section className="mx-auto max-w-6xl px-5 py-20">
         <div className="grid gap-8 rounded-2xl border border-border bg-card p-8 shadow-card md:grid-cols-[1.4fr_1fr] md:p-12">
           <div>
