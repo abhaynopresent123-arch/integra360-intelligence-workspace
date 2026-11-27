@@ -1,3 +1,4 @@
+import { publicCanonical } from "@/lib/public-seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/contact")({
     return typeof d === "string" && (DIVISION_SLUGS as string[]).includes(d) ? { division: d } : {};
   },
   head: () => ({
+    links: [{ rel: "canonical", href: publicCanonical("/contact") }],
     meta: [
       { title: "Make an enquiry | Integra360 Consulting & Intelligence" },
       {
@@ -26,6 +28,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:title", content: "Make an enquiry | Integra360" },
       { property: "og:description", content: "Tell us what you are working on and which division you need." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: publicCanonical("/contact") },
       { name: "twitter:card", content: "summary" },
     ],
   }),
