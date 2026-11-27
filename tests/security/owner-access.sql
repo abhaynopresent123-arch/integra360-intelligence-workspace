@@ -202,6 +202,32 @@ do $$begin
  if not exists(select 1 from public.ai_release_gate where id and consumed and consumed_at is not null) then raise exception 'Attempt not consumed';end if;
  if has_table_privilege('authenticated','public.ai_release_gate','UPDATE') or has_table_privilege('anon','public.ai_release_gate','SELECT') then raise exception 'Gate access leak';end if;
 end$$;
+-- Task approval tests: owner, exact saved content, transition history and outsider denial.
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+insert into public.business_tasks(id,organization_id,department,title,created_by) values ('50000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','engineering','Synthetic task',auth.uid());
+do $$begin
+ begin update public.business_tasks set status='approved',review_note='Test' where id='50000000-0000-4000-8000-000000000001';raise exception 'Skipped submission';exception when raise_exception then if sqlerrm<>'invalid_task_transition' then raise;end if;end;
+ update public.business_tasks set status='submitted' where id='50000000-0000-4000-8000-000000000001';
+ begin update public.business_tasks set status='approved' where id='50000000-0000-4000-8000-000000000001';raise exception 'Missing note accepted';exception when raise_exception then if sqlerrm<>'fresh_review_note_required' then raise;end if;end;
+ begin update public.business_tasks set title='Changed',status='approved',review_note='Test' where id='50000000-0000-4000-8000-000000000001';raise exception 'Changed submitted draft approved';exception when raise_exception then if sqlerrm<>'review_exact_saved_draft' then raise;end if;end;
+ update public.business_tasks set status='approved',review_note='Reviewed evidence' where id='50000000-0000-4000-8000-000000000001';
+ begin update public.business_tasks set title='Changed' where id='50000000-0000-4000-8000-000000000001';raise exception 'Approved content changed';exception when raise_exception then if sqlerrm<>'task_content_locked' then raise;end if;end;
+ update public.business_tasks set status='completed',review_note='Manual completion verified' where id='50000000-0000-4000-8000-000000000001';
+ if (select count(*) from public.business_task_events where task_id='50000000-0000-4000-8000-000000000001')<>4 then raise exception 'Missing history';end if;
+end$$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',true);
+do $$begin
+ if exists(select 1 from public.business_tasks) or exists(select 1 from public.business_task_events) then raise exception 'Partner task data leaked';end if;
+ update public.business_tasks set status='cancelled';
+ if found then raise exception 'Partner update succeeded';end if;
+ begin insert into public.business_tasks(organization_id,department,title,created_by) values ('20000000-0000-4000-8000-000000000001','hr','Unauthorized',auth.uid());raise exception 'Partner task insert allowed';exception when raise_exception then if sqlerrm<>'founder_required' then raise;end if; when insufficient_privilege then null;end;
+end$$;
+reset role;
+do $$begin
+ if has_table_privilege('anon','public.business_tasks','SELECT') or has_table_privilege('authenticated','public.business_task_events','UPDATE') or has_table_privilege('authenticated','public.business_tasks','DELETE') then raise exception 'Task privileges too broad';end if;
+end$$;
 -- Commercial beta: draft prices are owner-only and no API role can create payments.
 reset role;
 set local role authenticated;
