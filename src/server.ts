@@ -63,7 +63,17 @@ export default {
       }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      const headers = new Headers(normalized.headers);
+      headers.set("X-Content-Type-Options","nosniff");
+      headers.set("Referrer-Policy","strict-origin-when-cross-origin");
+      headers.set("X-Frame-Options","DENY");
+      // Never allow shared caching of dynamic SSR or server function responses.
+      headers.set("Cache-Control","private, no-store");
+      if (path === "/workspace" || path.startsWith("/workspace/") || path === "/auth" || path === "/reset-password" || !["GET","HEAD"].includes(request.method)) {
+        headers.set("X-Robots-Tag","noindex, nofollow");
+      }
+      return new Response(normalized.body,{status:normalized.status,statusText:normalized.statusText,headers});
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

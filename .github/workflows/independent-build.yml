@@ -1,8 +1,7 @@
 name: Independent Cloudflare build
 on:
   pull_request:
-    branches: [secure-beta-owner-console]
-    paths: ['vite.independent.config.mjs','wrangler.jsonc','scripts/build-independent.sh','scripts/new-supabase-staging-schema.sql','scripts/bind-staging-founder.sql','.github/workflows/independent-build.yml']
+    branches: [secure-beta-owner-console, independent-hosting-preparation]
   workflow_dispatch:
 permissions:
   contents: read
