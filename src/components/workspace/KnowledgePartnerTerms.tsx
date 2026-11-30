@@ -3,7 +3,7 @@ import {partnerCommercialPreview,parseRupees,formatPaise} from "@/lib/partner-co
 export function KnowledgePartnerTerms({founder=false}:{founder?:boolean}){
  const [amounts,setAmounts]=useState(["1000000","500000","400000","2000"]);
  let preview:ReturnType<typeof partnerCommercialPreview>|null=null;
- try{preview=partnerCommercialPreview(parseRupees(amounts[0]),parseRupees(amounts[1]),parseRupees(amounts[2]),parseRupees(amounts[3]));}catch{/* invalid preview fields */}
+ try{preview=partnerCommercialPreview(parseRupees(amounts[0]??""),parseRupees(amounts[1]??""),parseRupees(amounts[2]??""),parseRupees(amounts[3]??""));}catch{/* invalid preview fields */}
  return <section className="space-y-3 rounded-xl border border-border bg-card p-4" aria-label="KnowledgeCore partnership">
  <p className="eyebrow">Proposed commercial access · Not activated</p><h2 className="font-display text-2xl">KnowledgeCore for partners</h2>
  <div className="grid gap-2 sm:grid-cols-3">{[{rate:"15%",label:"Agreed capital participation"},{rate:"15%",label:"Eligible service profit share"},{rate:"Cost + 10%",label:"AI charges by verified consumption"}].map(item=><div key={item.label} className="rounded border border-border p-3"><p className="text-xl font-semibold">{item.rate}</p><p className="text-sm">{item.label}</p></div>)}</div>

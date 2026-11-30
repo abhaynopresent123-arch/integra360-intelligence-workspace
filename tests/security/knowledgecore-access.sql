@@ -62,7 +62,27 @@ select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000002'
 do $$begin
  if (select count(*) from public.knowledgecore_notes)<>1 or not exists(select 1 from public.knowledgecore_notes where title='Shared A') then raise exception 'Approved share scope failed';end if;
  if exists(select 1 from public.knowledgecore_agreements) or exists(select 1 from public.knowledgecore_grants) or exists(select 1 from public.knowledgecore_shares) then raise exception 'Private grant data leaked';end if;
- update public.knowledgecore_notes set status='withdrawn' where title='Shared A';if found then raise exception 'Partner mutated note';end if;
+ -- Verify agreement expiry, individual permission revocation, and explicit share revocation.
+update public.knowledgecore_agreements set valid_from=now()-interval '2 days',valid_until=now()-interval '1 day' where organization_id='83000000-0000-4000-8000-000000000002';
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000002',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000002',true);
+do $begin if exists(select 1 from public.knowledgecore_notes) then raise exception 'Expired agreement allowed';end if;end$;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000001',true);
+update public.knowledgecore_agreements set valid_from=now()-interval '1 day',valid_until=now()+interval '1 day' where organization_id='83000000-0000-4000-8000-000000000002';
+delete from public.knowledgecore_grants where user_id='81000000-0000-4000-8000-000000000002';
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000002',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000002',true);
+do $begin if exists(select 1 from public.knowledgecore_notes) then raise exception 'Revoked grant allowed';end if;end$;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000001',true);
+insert into public.knowledgecore_grants(organization_id,user_id,wing) values ('83000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000002','hr');
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000002',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000002',true);
+do $begin if exists(select 1 from public.knowledgecore_notes) then raise exception 'Wrong department allowed';end if;end$;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000001',true);
+insert into public.knowledgecore_grants(organization_id,user_id,wing) values ('83000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000002','engineering');
+delete from public.knowledgecore_shares where organization_id='83000000-0000-4000-8000-000000000002';
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000002',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000002',true);
+do $begin if exists(select 1 from public.knowledgecore_notes) then raise exception 'Revoked share allowed';end if;end$;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000001',true);
+insert into public.knowledgecore_shares(note_id,organization_id) select id,'83000000-0000-4000-8000-000000000002' from public.knowledgecore_notes where title='Shared A';
+update public.knowledgecore_notes set status='withdrawn' where title='Shared A';if found then raise exception 'Partner mutated note';end if;
  begin
  insert into public.knowledgecore_grants(organization_id,user_id,wing) values ('83000000-0000-4000-8000-000000000002',auth.uid(),'hr');
  raise exception 'Self grant allowed'; exception when insufficient_privilege then null;end;

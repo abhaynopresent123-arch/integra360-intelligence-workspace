@@ -16,7 +16,7 @@ export function partnerCommercialPreview(agreedCapitalBase:bigint,eligibleServic
 export function parseRupees(value:string):bigint{
  const s=value.trim();
  if(!/^\d{1,12}(\.\d{1,2})?$/.test(s))throw new Error("Enter a nonnegative INR amount with at most two decimal places.");
- const [whole,fraction=""]=s.split(".");
+ const [whole="",fraction=""]=s.split(".");
  return BigInt(whole)*100n+BigInt(fraction.padEnd(2,"0"));
 }
 export function formatPaise(n:bigint):string{

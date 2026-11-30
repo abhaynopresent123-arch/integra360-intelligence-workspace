@@ -127,7 +127,7 @@ create policy kc_share_owner_insert on public.knowledgecore_shares for insert to
  knowledgecore_private.owner_ok() and shared_by=auth.uid()
  and exists(select 1 from public.knowledgecore_notes n where n.id=note_id and n.status='approved'));
 create policy kc_share_owner_delete on public.knowledgecore_shares for delete to authenticated using (knowledgecore_private.owner_ok());
--- Access and agreement audit; existing audit trigger stores metadata, not note contents.
+-- Access and agreement audit uses existing audit trigger; agreement reference must be non-sensitive metadata.
 create trigger kc_agreement_audit after insert or update on public.knowledgecore_agreements for each row execute function public.audit_row();
 create trigger kc_grant_audit after insert or delete on public.knowledgecore_grants for each row execute function public.audit_row();
 create trigger kc_share_audit after insert or delete on public.knowledgecore_shares for each row execute function public.audit_row();
