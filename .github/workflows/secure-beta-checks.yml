@@ -30,6 +30,8 @@ jobs:
         run: bun run test
       - name: Production build (no deployment)
         run: bun run build
+      - name: Build persistent KnowledgeCore staging UI (no deployment)
+        run: VITE_KNOWLEDGECORE_STAGING=true bun run build
   database-policy-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10

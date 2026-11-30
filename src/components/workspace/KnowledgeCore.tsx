@@ -1,3 +1,5 @@
+import {PersistentKnowledgeCore} from "@/components/workspace/PersistentKnowledgeCore";
+import {knowledgeStagingEnabled} from "@/lib/knowledgecore-db";
 import {useState,type FormEvent} from "react";
 import {BookOpen,ShieldCheck,Search} from "lucide-react";
 import {KnowledgePartnerTerms} from "@/components/workspace/KnowledgePartnerTerms";
@@ -12,7 +14,7 @@ const unchecked={rights:false,sanitized:false,accurate:false};
 export function KnowledgeCore(){
  const ws=useWorkspace();
  if(!ws.isOwner)return null;
- return <KnowledgeSession key={ws.userId+":"+ws.organizationId}/>;
+ return knowledgeStagingEnabled?<PersistentKnowledgeCore/>:<KnowledgeSession key={ws.userId+":"+ws.organizationId}/>;
 }
 function KnowledgeSession(){
  const [entries,setEntries]=useState<KnowledgeEntry[]>([]);

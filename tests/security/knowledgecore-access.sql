@@ -113,6 +113,12 @@ select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001'
 update public.knowledgecore_notes set status='withdrawn' where title='Shared A';
 select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000002',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000002',true);
 do $$begin if exists(select 1 from public.knowledgecore_notes) then raise exception 'Withdrawn note leaked';end if;end$$;
+-- Revoke the actual session and verify the owner cannot read protected data.
+reset role;
+delete from auth.sessions where id='82000000-0000-4000-8000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','81000000-0000-4000-8000-000000000001',true),set_config('request.jwt.claim.session_id','82000000-0000-4000-8000-000000000001',true);
+do $$begin if exists(select 1 from public.knowledgecore_notes) then raise exception 'Deleted auth session allowed owner reads';end if;end$$;
 reset role;
 do $$begin if has_table_privilege('anon','public.knowledgecore_notes','SELECT') then raise exception 'Anonymous read privilege';end if;end$$;
 rollback;
