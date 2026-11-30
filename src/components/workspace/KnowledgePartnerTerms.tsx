@@ -1,0 +1,16 @@
+import {useState} from "react";
+import {partnerCommercialPreview,parseRupees,formatPaise} from "@/lib/partner-commercial-policy";
+export function KnowledgePartnerTerms({founder=false}:{founder?:boolean}){
+ const [amounts,setAmounts]=useState(["1000000","500000","400000","2000"]);
+ let preview:ReturnType<typeof partnerCommercialPreview>|null=null;
+ try{preview=partnerCommercialPreview(parseRupees(amounts[0]),parseRupees(amounts[1]),parseRupees(amounts[2]),parseRupees(amounts[3]));}catch{/* invalid preview fields */}
+ return <section className="space-y-3 rounded-xl border border-border bg-card p-4" aria-label="KnowledgeCore partnership">
+ <p className="eyebrow">Proposed commercial access · Not activated</p><h2 className="font-display text-2xl">KnowledgeCore for partners</h2>
+ <div className="grid gap-2 sm:grid-cols-3">{[{rate:"15%",label:"Agreed capital participation"},{rate:"15%",label:"Eligible service profit share"},{rate:"Cost + 10%",label:"AI charges by verified consumption"}].map(item=><div key={item.label} className="rounded border border-border p-3"><p className="text-xl font-semibold">{item.rate}</p><p className="text-sm">{item.label}</p></div>)}</div>
+ <p className="text-sm">Access requires an executed partnership agreement, active membership, founder approval and specific knowledge permissions. Only approved, authorized knowledge will be shared. No access to private source records or other partners' records.</p>
+ <p className="text-xs text-muted-foreground">Agreement must define capital base, ownership and payment direction, eligible services, deductible costs, accounting period, taxes, loss treatment and exit terms. AI cost is measured separately; 10% is a markup on cost, not a margin on the selling price. No live entitlement or charge is created here.</p>
+ {founder&&<details className="space-y-3"><summary className="cursor-pointer font-semibold">Illustrative commercial calculator (INR)</summary><div className="grid gap-2 sm:grid-cols-2">{["Agreed capital base","Eligible service revenue","Agreed service costs","Allocated AI cost"].map((label,i)=><label key={label} className="block text-sm">{label}<input className="field mt-1 w-full" inputMode="decimal" value={amounts[i]} maxLength={15} onChange={e=>{const v=e.target.value;setAmounts(old=>old.map((a,j)=>i===j?v:a));}}/></label>)}</div>
+ {preview?<dl className="grid gap-2 sm:grid-cols-2 text-sm">{[{label:"Capital participation (15%)",value:preview.capitalParticipation},{label:"Service profit (may be negative)",value:preview.serviceProfit},{label:"Service profit share (15% of positive profit)",value:preview.serviceProfitShare},{label:"AI cost",value:preview.aiCost},{label:"AI markup",value:preview.aiMarkup},{label:"AI charge before tax",value:preview.aiChargeBeforeTax}].map(row=><div key={row.label} className="rounded border border-border p-2"><dt>{row.label}</dt><dd className="font-semibold">{formatPaise(row.value)}</dd></div>)}</dl>:<p role="alert">Enter valid nonnegative amounts with up to two decimals.</p>}
+ <p className="text-xs">Sample figures only; capital is not a recurring service fee. Service profit basis must account for any AI expense once only, as agreed. No tax, invoice, settlement or ownership change is calculated.</p></details>}
+ </section>;
+}

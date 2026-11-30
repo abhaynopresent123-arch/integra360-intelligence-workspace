@@ -6,3 +6,5 @@ This is a session-local prototype; no persistent storage, server-side approval, 
 
 ## Next gated release
 Create a dedicated tenant-scoped knowledge store through the approved schema workflow, with owner-controlled per-organization grants, version history, provenance/rights evidence, server-enforced approval and revocation, RLS and MFA tests. Keep raw source material out of retrieval. Add a permission-checked retrieval endpoint over approved revisions; treat retrieved text as untrusted data and cite each reference. Enforce no cross-tenant retrieval or public exposure. Test revocation, expired sources, injection, access isolation and budget/consent before connecting to the existing AI gateway. Use no live AI or payment without separate approval.
+
+Partner commercial preview: see [proposed commercial access policy](knowledgecore-partner-commercial-policy.md). Partner access remains disabled pending backend and executed agreement verification.

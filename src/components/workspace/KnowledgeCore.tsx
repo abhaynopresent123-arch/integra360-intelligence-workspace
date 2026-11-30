@@ -1,5 +1,6 @@
 import {useState,type FormEvent} from "react";
 import {BookOpen,ShieldCheck,Search} from "lucide-react";
+import {KnowledgePartnerTerms} from "@/components/workspace/KnowledgePartnerTerms";
 import {Button} from "@/components/ui/button";
 import {useWorkspace} from "@/lib/workspace";
 import {knowledgeWings,wingLabels,emptyKnowledge,makeDraft,approve,approvedMatches,exportKnowledge,importKnowledge,referenceBrief,type KnowledgeEntry,type KnowledgeInput} from "@/lib/knowledge-core";
@@ -33,6 +34,7 @@ function KnowledgeSession(){
  function save(){const blob=new Blob([exportKnowledge(entries)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="integra360-knowledgecore-approved.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setMessage("Approved notes exported. Protect the downloaded file.");}
  return <section className="space-y-4">
  <header className={panel}><BookOpen className="size-8 text-primary" aria-hidden="true"/><h2 className="font-display text-3xl">Integra360 KnowledgeCore</h2><p>Turn authorized professional experience into reusable guidance, checklists and drafting references.</p><p className="text-sm text-muted-foreground">Founder preview · Session-only. Notes are not saved to a server or browser storage. Refreshing, leaving this tool or switching company clears the session. Export approved notes before leaving.</p></header>
+ <KnowledgePartnerTerms founder/>
  <div className={panel}><ShieldCheck className="size-6 text-primary" aria-hidden="true"/><h3 className="font-semibold">Knowledge safety</h3><p className="text-sm">Enter only your own authorized, anonymized summaries. Do not paste raw chats, employer records, personal identifiers, unpublished tender details or credentials. No automatic redaction, model training, public sharing or AI calls.</p><p role="status" aria-live="polite" className="text-sm">{message}</p></div>
  <div className="grid grid-cols-3 gap-2">{(["draft","approved","withdrawn"] as const).map(s=><div className={panel} key={s}><p className="text-xs capitalize">{s}</p><p className="text-2xl font-semibold">{entries.filter(e=>e.status===s).length}</p></div>)}</div>
  <form className={panel} onSubmit={add}><h3 className="font-semibold">Add a knowledge note</h3>
