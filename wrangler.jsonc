@@ -1,18 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "integra360-independent",
+  "name": "integra360-preview",
   "main": "src/server.ts",
   "compatibility_date": "2026-11-03",
   "compatibility_flags": [
     "nodejs_compat"
   ],
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
   "observability": {
     "enabled": false
   },
   "vars": {
-    "INTEGRA_AI_ENABLED": "false"
+    "INTEGRA_AI_ENABLED": "false",
+    "SUPABASE_URL": "https://preview-only.invalid",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_visual_preview_not_a_credential"
   },
-  "keep_vars": true
+  "keep_vars": false
 }

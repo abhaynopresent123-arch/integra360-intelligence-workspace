@@ -1,5 +1,7 @@
 name: Independent Cloudflare build
 on:
+  push:
+    branches: [cloudflare-visual-preview]
   pull_request:
     branches: [secure-beta-owner-console, independent-hosting-preparation]
   workflow_dispatch:
@@ -19,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: bash scripts/build-independent.sh
+      - run: bash scripts/build-cloudflare-preview.sh && bunx wrangler deploy --dry-run --outdir .independent-dry-run
 
   staging-schema:
     runs-on: ubuntu-latest

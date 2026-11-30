@@ -61,6 +61,10 @@ export default {
           status: 503, headers: {"content-type":"text/plain; charset=utf-8","cache-control":"no-store"},
         });
       }
+      // This dedicated branch is a visual-only demo, never a live business workspace.
+      if (!["GET","HEAD"].includes(request.method) || !(path === "" || path === "/about" || path === "/contact" || path === "/services" || /^\/services\/[a-z-]+$/.test(path))) {
+        return new Response("Visual preview only. Private workspaces, login and submissions are disabled.", {status:403,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
@@ -70,6 +74,8 @@ export default {
       headers.set("X-Frame-Options","DENY");
       // Never allow shared caching of dynamic SSR or server function responses.
       headers.set("Cache-Control","private, no-store");
+      headers.set("X-Robots-Tag","noindex, nofollow");
+      headers.set("Content-Security-Policy","connect-src 'self'");
       if (path === "/workspace" || path.startsWith("/workspace/") || path === "/auth" || path === "/reset-password" || !["GET","HEAD"].includes(request.method)) {
         headers.set("X-Robots-Tag","noindex, nofollow");
       }

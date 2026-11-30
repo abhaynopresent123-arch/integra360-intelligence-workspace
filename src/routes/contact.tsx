@@ -51,42 +51,7 @@ function Contact() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if(busy)return;
-    const form = new FormData(e.currentTarget);
-    // Hidden field that real visitors never fill in.
-    if (String(form.get("website") ?? "") !== "") {
-      setSent(true);
-      return;
-    }
-    if (form.get("contact_consent") !== "yes") { toast.error("Please confirm that we may use your details to respond."); return; }
-    const parsed = EnquirySchema.safeParse({
-      name: form.get("name"),
-      email: form.get("email"),
-      organisation: form.get("organisation") ?? "",
-      division: form.get("division"),
-      message: form.get("message"),
-    });
-    if (!parsed.success) {
-      const next: Record<string, string> = {};
-      for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
-      setErrors(next);
-      return;
-    }
-    setErrors({});
-    setBusy(true);
-    const { error } = await supabase.from("enquiries").insert({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      organisation: parsed.data.organisation || null,
-      division: parsed.data.division,
-      message: parsed.data.message,
-    });
-    setBusy(false);
-    if (error) {
-      toast.error("Your enquiry could not be sent. Please try again.");
-      return;
-    }
-    setSent(true);
+    toast.error("Visual preview: enquiries are disabled.");
   }
 
   const err = (field: string) =>
@@ -115,7 +80,7 @@ function Contact() {
             <p className="mt-2 text-muted-foreground">Thank you. Your message has been recorded for review. This is not a booking or contract.</p><Button className="mt-4" variant="outline" onClick={()=>setSent(false)}>Send another enquiry</Button>
           </div>
         ) : (
-          <form onSubmit={onSubmit} noValidate className="space-y-6 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8">
+          <form onSubmit={onSubmit} noValidate className="space-y-6 rounded-xl border border-border bg-card p-6 shadow-card sm:p-8"><p className="text-sm">Preview only. Form inputs are disabled.</p><fieldset disabled className="space-y-6">
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <Label htmlFor="name">Your name</Label>
@@ -156,13 +121,13 @@ function Contact() {
             </div>
             <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="contact_consent" value="yes" required/>I agree that Integra360 may store and use my contact details and message to respond to this enquiry. Do not include confidential documents, identity numbers, banking information or sensitive worker details.</label>
             <p className="text-xs text-muted-foreground">Read our <a href="/about#privacy" className="underline">privacy notice</a> and <a href="/about#terms" className="underline">website terms</a>.</p>
-            <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">
+            <Button type="submit" size="lg" disabled={true} className="w-full sm:w-auto">
               {busy ? "Sending…" : "Send enquiry"}
             </Button>
-          </form>
+          </fieldset></form>
         )}
       </section>
-      <ServiceRequest />
+      <p className="mx-auto max-w-2xl px-5 pb-12 text-muted-foreground">Work request submission is disabled in this visual preview.</p>
     </SiteLayout>
   );
 }
