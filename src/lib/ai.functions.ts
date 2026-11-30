@@ -14,7 +14,7 @@ export const getAiIntegrationStatus=createServerFn({method:"GET"})
  .middleware([requireSupabaseAuth])
  .handler(async({context})=>{
   const owner=await context.supabase.rpc("is_platform_owner");
-  if(owner.error||!owner.data)return {enabled:false,message:"Founder-only AI beta.",budget:null};
+  if(context.claims.aal!=="aal2"||owner.error||!owner.data)return {enabled:false,message:"Founder-only AI beta.",budget:null};
   const gate=await context.supabase.from("ai_release_gate").select("mode,consumed").eq("id",true).single();
   const settings=await context.supabase.from("platform_settings").select("ai_enabled").eq("id",true).single();
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
@@ -37,7 +37,7 @@ export const askBusinessAI=createServerFn({method:"POST"})
  .inputValidator((input:unknown)=>AiInput.parse(input))
  .handler(async({data,context})=>{
   const owner=await context.supabase.rpc("is_platform_owner");
-  if(owner.error||!owner.data)return {ok:false as const,message:"Founder-only AI beta."};
+  if(context.claims.aal!=="aal2"||owner.error||!owner.data)return {ok:false as const,message:"Founder-only AI beta."};
   if(data.feature!=="engineering"||data.prompt!==FIRST_TEST_PROMPT)return {ok:false as const,message:"Only the approved hypothetical engineering test is permitted during this release."};
   if(!providerConfigured())return {ok:false as const,message:"AI is not configured or is disabled."};
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");

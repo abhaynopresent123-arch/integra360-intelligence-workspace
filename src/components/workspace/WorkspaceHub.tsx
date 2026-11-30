@@ -4,8 +4,9 @@ import {ArrowUpRight} from "lucide-react";
 import {ServiceArt,type ArtKind} from "@/components/ui/ServiceArt";
 import {useWorkspace} from "@/lib/workspace";
 import type {Wing} from "@/lib/business-records";
-type Tile={name:string;detail:string;art:ArtKind;to:"/workspace/tenders"|"/workspace/modules"|"/workspace/team"|"/workspace/enquiries"|"/workspace/examples";section?:"departments"|"tools"|"tasks"|"documents"|"marketing";wing?:Wing;hash?:string};
+type Tile={name:string;detail:string;art:ArtKind;to:"/workspace/tenders"|"/workspace/modules"|"/workspace/team"|"/workspace/enquiries"|"/workspace/examples";section?:"departments"|"tools"|"tasks"|"documents"|"marketing"|"knowledge"|"workflow";wing?:Wing;hash?:string};
 const tiles:readonly Tile[]=[
+ {name:"Start work · AI workflow center",detail:"Prepare, review and assign tasks from one place",art:"ai",to:"/workspace/modules",section:"workflow"},
  {name:"Find tenders",detail:"Find work, check eligibility and prepare bids",art:"tenders",to:"/workspace/tenders"},
  {name:"Construction & civil works",detail:"Site records, estimates and engineering help",art:"civil",to:"/workspace/modules",section:"departments",wing:"engineering"},
  {name:"Manpower & HR",detail:"Workers, attendance and wages",art:"hr",to:"/workspace/modules",section:"departments",wing:"hr"},
@@ -13,6 +14,7 @@ const tiles:readonly Tile[]=[
  {name:"Contracts & legal",detail:"Agreements and compliance records",art:"legal",to:"/workspace/modules",section:"departments",wing:"legal"},
  {name:"Business calculators",detail:"Quotations, progress, wage and cash estimates",art:"tools",to:"/workspace/modules",section:"tools"},
  {name:"Tasks & approvals",detail:"Prepare, approve and assign work",art:"tasks",to:"/workspace/modules",section:"tasks"},
+ {name:"KnowledgeCore",detail:"Review professional knowledge and prepare source-linked references",art:"academy",to:"/workspace/modules",section:"knowledge"},
  {name:"Make documents",detail:"Prepare and export supported documents",art:"documents",to:"/workspace/modules",section:"documents"},
  {name:"Customer enquiries",detail:"Review requests and plan follow-up",art:"customers",to:"/workspace/enquiries"},
  {name:"Marketing plans",detail:"Content drafts and advertising planning",art:"marketing",to:"/workspace/modules",section:"marketing"},

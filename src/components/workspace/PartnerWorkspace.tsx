@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { WINGS,emptyRecord,recordPayload,RECORD_STATUSES,type Wing,type RecordForm } from "@/lib/business-records";
+import { PartnerKnowledgeCore } from "@/components/workspace/PersistentKnowledgeCore";
+import { KnowledgePartnerTerms } from "@/components/workspace/KnowledgePartnerTerms";
 import { HelpChat } from "@/components/site/HelpChat";
 import { SectionAssistant } from "@/components/site/SectionAssistant";
 import { LiveTenderFeed } from "@/components/workspace/LiveTenderFeed";
@@ -89,6 +91,8 @@ export function PartnerWorkspace(){
  return <div className="space-y-4">
   <header><p className="eyebrow">Partner workspace · Restricted beta</p><h1 className="font-display text-3xl">{ws.organizationName}</h1><p className="text-muted-foreground">Only records and actions granted by the owner are available. AI, exports and payments are not enabled for partners.</p></header>
   <HelpChat scope="partner"/>
+  <KnowledgePartnerTerms/>
+  <PartnerKnowledgeCore/>
   <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">{tabs.map(t=>{const k=t==="services"?"service_enquiries":t==="tenders"?"tenders":t+"_records";return <Button key={t} className="h-auto min-h-16 justify-start whitespace-normal px-2 py-2" variant={tab===t?"default":"outline"} disabled={busy||!(t==="tenders"?allowed(grants,k,"view"):anyScope(grants,k,"view"))} onClick={()=>{setTab(t);reset();setMessage("");}}><ServiceArt kind={tabArt[t]} className="size-9"/><span className="text-left">{t==="services"?"Assigned services":t==="tenders"?"Tenders":WINGS[t].label}</span></Button>;})}</div>
   <p role="status" aria-live="polite">{message}</p>
   {taskAccess&&<details className={panel}><summary className="cursor-pointer font-semibold">My assigned approved tasks</summary><p className="text-xs">Read-only. Report completion to the founder using your agreed internal process; only the founder can approve or close tasks.</p>{assigned.isPending?<p>Loading tasks…</p>:assigned.isError?<p role="alert">Assigned work unavailable.</p>:assigned.data?.length?assigned.data.map(t=><article key={t.id} className="rounded border border-border p-3 space-y-1"><h3 className="font-medium">{t.title}</h3><p className="text-sm">{t.department} · {t.status} · {t.due_date??"No due date"}</p><p className="text-sm whitespace-pre-wrap break-words">{t.description}</p><p className="text-xs break-words">{t.source_reference}</p><p className="text-sm break-words">Review: {t.review_note}</p></article>):<p>No assigned approved work.</p>}</details>}
