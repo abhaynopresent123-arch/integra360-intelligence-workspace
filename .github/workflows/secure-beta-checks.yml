@@ -67,3 +67,8 @@ jobs:
           done
       - name: Run owner and tenant policy regression tests
         run: psql -X -v ON_ERROR_STOP=1 -f tests/security/owner-access.sql
+
+      - name: Apply KnowledgeCore staging candidate to disposable database
+        run: psql -X -v ON_ERROR_STOP=1 -f scripts/knowledgecore-backend-staging.sql
+      - name: Test KnowledgeCore access isolation and review
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/security/knowledgecore-access.sql
