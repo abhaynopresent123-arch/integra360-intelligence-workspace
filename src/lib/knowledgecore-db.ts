@@ -2,7 +2,7 @@ import type {SupabaseClient} from "@supabase/supabase-js";
 import {z} from "zod";
 import {supabase} from "@/integrations/supabase/client";
 import type {Database} from "@/integrations/supabase/types";
-import {KnowledgeInput,knowledgeWings,type KnowledgeEntry,type KnowledgeInput} from "@/lib/knowledge-core";
+import {KnowledgeInput,knowledgeWings,type KnowledgeEntry} from "@/lib/knowledge-core";
 
 // Staging-only flag; never an authorization mechanism. All queries use the existing
 // authenticated client and database RLS. Do not use the admin client or secrets.
